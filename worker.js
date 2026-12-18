@@ -194,7 +194,6 @@ const APP_HTML = [
   '<input type="text" class="input-field" id="vrcSearch" placeholder="رقم أو اسم مركز التموين">',
   '<button class="btn-submit" onclick="alert(\'الواجهة متصلة بالخادم بنجاح! القاعدة تعمل أوفلاين داخل ملف الـ APK.\')">موافق (بحث)</button>',
   '</div></div><script>',
-  'const SERVER="https://workers.dev";',
   'let DEV_ID=localStorage.getItem("devId")||("DEV-"+Math.random().toString(36).substring(2,12));',
   'localStorage.setItem("devId",DEV_ID);',
   'let DEV_NAME=(navigator.userAgent.match(/\\(([^)]+)\\)/)||[])[1]||navigator.platform;',
@@ -202,7 +201,7 @@ const APP_HTML = [
   'const GOVS=["كل العراق (شامل)","بغداد","البصرة","نينوى","النجف","كربلاء","بابل","الأنبار","ديالى","صلاح الدين","كركوك","ذي قار","ميسان","واسط","القادسية","المثنى","أربيل","السليمانية","دهوك"];',
   'const strip=document.getElementById("govStrip");',
   'GOVS.forEach((g,i)=>{const b=document.createElement("button");b.className="gov-pill-btn"+(i===0?" active":"");b.textContent=g;b.onclick=()=>{document.querySelectorAll(".gov-pill-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("modeBadge").textContent=g;};strip.appendChild(b);});',
-  'async function verify(code,action){try{const r=await fetch(SERVER+"/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,deviceId:DEV_ID,deviceName:DEV_NAME,action})});return await r.json();}catch(e){return{ok:false,msg:"خطأ اتصال"};}}',
+  'async function verify(code,action){try{const r=await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,deviceId:DEV_ID,deviceName:DEV_NAME,action:action})});return await r.json();}catch(e){return{ok:false,msg:"خطأ اتصال"};}}',
   'async function activateApp(){const code=document.getElementById("actCode").value.trim();if(!code)return;document.getElementById("lockMsg").textContent="جاري التحقق...";const res=await verify(code,"online");if(res.ok){localStorage.setItem("verifiedCode",code);if(res.title)document.getElementById("appTitle").textContent=res.title;if(res.adText)document.getElementById("adTicker").textContent=res.adText;if(res.contactUrl){document.getElementById("lockContactBtn").href=res.contactUrl;document.getElementById("mainContactBtn").href=res.contactUrl;}if(res.logoUrl){const img="<img src=\\""+res.logoUrl+"\\">";document.getElementById("appLogo").innerHTML=img;document.getElementById("lockLogo").innerHTML=img;}document.getElementById("lockScreen").style.display="none";setInterval(async()=>{const u=await verify(code,"online");if(!u.ok){document.getElementById("lockScreen").style.display="flex";document.getElementById("lockMsg").textContent=u.msg;}},12000);}else{document.getElementById("lockMsg").textContent=res.msg;}}',
   'window.onload=()=>{const s=localStorage.getItem("verifiedCode");if(s){document.getElementById("actCode").value=s;activateApp();}};',
   '</script></body></html>'
