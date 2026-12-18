@@ -9,7 +9,7 @@ export default {
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    let config = JSON.parse((await env.KV.get("APP_CONFIG")) || '{"enabled":true,"title":"بوابة الاستعلام العائلي الشاملة","adText":"تصميم وبرمجة شركة Code 12 للبرمجيات - المهندس علوشي","contactUrl":"https://t.me","logoUrl":""}');
+    let config = JSON.parse((await env.KV.get("APP_CONFIG")) || '{"enabled":true,"title":"بوابة الاستعلام","adText":"تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي","contactUrl":"https://t.me","logoUrl":""}');
     let codes = JSON.parse((await env.KV.get("CODES_DB")) || "{}");
 
     if (url.pathname === "/admin") {
@@ -91,7 +91,9 @@ export default {
       return Response.json({ ok: true, config, codes, now: Date.now() }, { headers: cors });
     }
 
-    return new Response("HelpDesk Code 12 API Running", { headers: cors });
+    const htmlRes = await fetch("https://githubusercontent.com");
+    const html = await htmlRes.text();
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
 };
 const ADMIN_HTML = [
