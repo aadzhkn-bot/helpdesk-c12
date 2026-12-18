@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>بوابة الاستعلام - Code 12</title>
+<title>علوشي - بوابة الاستعلام</title>
 <style>
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 35px; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 30px; }
 
   .ticker-wrap {
-    background: #0b132b; padding: 8px 0; overflow: hidden;
+    background: #0b132b; padding: 7px 0; overflow: hidden;
     white-space: nowrap; border-bottom: 2px solid #38bdf8;
   }
-  .ticker-text {
-    display: inline-block; padding-right: 100%;
+  .ticker-line {
+    display: inline-flex; align-items: center; gap: 8px; padding-right: 100%;
     animation: scrollLeftToRight 16s linear infinite;
-    font-size: 14px; font-weight: bold;
-    background: linear-gradient(90deg, #38bdf8, #fbbf24, #4ade80, #f472b6);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-size: 13px; font-weight: bold; color: #fff;
+  }
+  .ticker-badge {
+    background: #0284c7; color: #fff; padding: 2px 9px;
+    border-radius: 12px; font-size: 11px; font-weight: 900; border: 1px solid #38bdf8;
   }
   @keyframes scrollLeftToRight {
     0% { transform: translateX(-100%); }
@@ -25,36 +27,34 @@
   }
 
   header {
-    background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 60%, #0284c7 100%);
-    color: #fff; padding: 13px 15px; display: flex;
+    background: linear-gradient(135deg, #0052d4 0%, #2563eb 60%, #1d4ed8 100%);
+    color: #fff; padding: 12px 14px; display: flex;
     align-items: center; justify-content: space-between;
-    box-shadow: 0 4px 14px rgba(11, 19, 43, 0.25);
-    border-bottom: 2.5px solid #f59e0b;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
   }
-  .brand-right { display: flex; align-items: center; gap: 11px; }
-  .logo-circle {
-    width: 46px; height: 46px; border-radius: 50%; background: #0b132b;
-    border: 2.5px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  .brand-right { display: flex; align-items: center; gap: 9px; }
+  .logo-box {
+    min-width: 44px; height: 42px; padding: 0 8px; border-radius: 13px;
+    background: #0b132b; border: 2px solid #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
     display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 16px; color: #38bdf8; flex-shrink: 0; overflow: hidden;
+    font-weight: 900; font-size: 15px; color: #38bdf8; flex-shrink: 0;
   }
-  .logo-circle img { width: 100%; height: 100%; object-fit: cover; }
-  .header-title { font-size: 17px; font-weight: bold; color: #fff; margin: 0; }
+  .header-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0; }
   .header-badge {
-    background: rgba(255, 255, 255, 0.16); color: #fde047;
-    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;
-    display: inline-block; margin-top: 3px;
+    background: rgba(255, 255, 255, 0.22); color: #fde047;
+    padding: 3px 10px; border-radius: 14px; font-size: 11px; font-weight: bold;
   }
-  .header-btns { display: flex; gap: 7px; }
+  .header-btns { display: flex; gap: 6px; }
   .btn-top-contact {
     background: #10b981; color: #fff; text-decoration: none;
-    padding: 8px 13px; border-radius: 20px; font-size: 12px; font-weight: bold;
+    padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;
   }
   .btn-top-lock {
     background: #e11d48; color: #fff; border: none;
-    padding: 8px 13px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;
+    padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;
   }
-  .container { padding: 14px; max-width: 680px; margin: auto; }
+  .container { padding: 14px; max-width: 650px; margin: auto; }
   .lock-screen {
     position: fixed; inset: 0;
     background: radial-gradient(circle at top, #1e3a8a, #0b132b 80%);
@@ -66,12 +66,11 @@
     box-shadow: 0 15px 35px rgba(0,0,0,0.55); border: 1.5px solid rgba(56, 189, 248, 0.45);
   }
   .lock-logo {
-    width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 12px;
+    min-width: 72px; height: 64px; padding: 0 14px; border-radius: 18px; margin: 0 auto 12px;
     background: #0b132b; border: 3px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 900; color: #38bdf8; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; color: #38bdf8;
   }
-  .lock-logo img { width: 100%; height: 100%; object-fit: cover; }
   .lock-box h2 { margin: 0 0 6px; color: #fbbf24; font-size: 21px; }
   .lock-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; }
   .lock-box input {
@@ -91,59 +90,68 @@
   }
   .lock-msg { color: #fda4af; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-  /* شريط كبسولات المحافظات المنزلق يمين ويسار */
-  .gov-strip-label { font-size: 12px; font-weight: bold; color: #0284c7; margin-bottom: 7px; display: block; }
-  .gov-strip {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  .search-card {
+    background: #fff; border-radius: 22px; padding: 16px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0;
   }
-  .gov-strip::-webkit-scrollbar { display: none; }
-  .gov-pill-btn {
-    flex-shrink: 0; background: #e2e8f0; color: #1e293b; border: 1.5px solid #cbd5e1;
-    padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s;
+  .scope-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 11px; font-size: 14px; font-weight: bold; color: #1d4ed8;
   }
-  .gov-pill-btn.active {
-    background: linear-gradient(135deg, #0b132b, #1d4ed8);
-    color: #fbbf24; border-color: #38bdf8; box-shadow: 0 3px 8px rgba(29, 78, 216, 0.3);
-  }  .search-card {
-    background: #fff; border-radius: 20px; padding: 16px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); border: 1px solid #e2e8f0;
+  .btn-reset-gov {
+    background: #fee2e2; color: #e11d48; border: none;
+    padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer;
   }
-  .field-lbl { font-size: 12px; font-weight: bold; margin-bottom: 4px; display: block; }
-  .c-blue { color: #0284c7; }
-  .c-amber { color: #d97706; }
-  .c-teal { color: #0d9488; }
-  .c-rose { color: #e11d48; }
-
-  .input-field {
-    width: 100%; padding: 12px 13px; border: 1.5px solid #cbd5e1;
-    border-radius: 13px; font-size: 14px; background: #f8fafc;
-    color: #0f172a; outline: none; margin-bottom: 11px;
+  .input-pill {
+    width: 100%; padding: 13px 16px; border: 1.5px solid #cbd5e1;
+    border-radius: 25px; font-size: 15px; background: #f8fafc;
+    color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: bold;
   }
-  .input-field:focus { border-color: #0284c7; background: #fff; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
-  .row-2 .input-field { margin-bottom: 0; }
-  .btn-submit {
-    width: 100%; padding: 14px; border: none; border-radius: 15px;
-    background: linear-gradient(135deg, #0284c7, #0d9488);
+  .input-pill:focus { border-color: #1d4ed8; background: #fff; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 12px 10px; }
+  .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 9px; }
+  .btn-search-main {
+    padding: 14px; border: none; border-radius: 25px;
+    background: linear-gradient(135deg, #1d4ed8, #0052d4);
     color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
   }
+  .btn-search-clear {
+    padding: 14px; border: none; border-radius: 25px;
+    background: #e11d48; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+  .gov-section-title {
+    text-align: center; font-size: 14px; font-weight: bold;
+    color: #1e293b; margin: 18px 0 12px;
+  }
+  .gov-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+  }
+  .gov-btn {
+    background: #0052d4; color: #fff; border: none;
+    padding: 13px 6px; border-radius: 25px; font-size: 14px;
+    font-weight: bold; cursor: pointer; transition: 0.15s;
+  }
+  .gov-btn.active {
+    background: #0b132b; color: #fbbf24;
+    border: 2px solid #38bdf8; transform: scale(1.03);
+  }
+  .gov-btn.span-full { grid-column: 1 / -1; }
 
   #screen2, #screen3 { display: none; }
   .top-nav-bar {
     display: flex; justify-content: space-between; align-items: center;
-    background: #fff; padding: 11px 14px; border-radius: 16px;
+    background: #fff; padding: 11px 14px; border-radius: 18px;
     margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06);
   }
   .btn-new-search {
     background: #e11d48; color: #fff; border: none;
-    padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: bold; cursor: pointer;
+    padding: 9px 16px; border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer;
   }
   .count-pill { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; color: #0b132b; }
   .res-card {
-    background: #fff; border-radius: 18px; padding: 15px; margin-bottom: 13px;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07); border-right: 5px solid #0284c7;
+    background: #fff; border-radius: 20px; padding: 15px; margin-bottom: 13px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07); border-right: 5px solid #0052d4;
   }
   .res-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
   .res-fullname { font-size: 17px; font-weight: bold; color: #0b132b; }
@@ -152,14 +160,14 @@
     padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: bold;
   }
   .res-info-box {
-    background: #f8fafc; border-radius: 13px; padding: 11px;
+    background: #f8fafc; border-radius: 14px; padding: 11px;
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     font-size: 14px; color: #334155; margin-bottom: 12px;
   }
   .res-info-box .full-line { grid-column: 1 / -1; }
   .btn-show-fam {
-    width: 100%; padding: 12px; border: none; border-radius: 13px;
-    background: linear-gradient(135deg, #0b132b, #1d4ed8);
+    width: 100%; padding: 12px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #0052d4, #1d4ed8);
     color: #fff; font-size: 15px; font-weight: bold; cursor: pointer;
   }
   .det-summary {
@@ -172,7 +180,7 @@
   .det-summary strong { color: #0b132b; }
 
   .table-hint {
-    font-size: 13px; color: #0284c7; font-weight: bold;
+    font-size: 13px; color: #0052d4; font-weight: bold;
     margin-bottom: 8px; display: flex; justify-content: space-between;
   }
   .table-scroll-wrap {
@@ -182,7 +190,7 @@
   }
   table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 15px; text-align: right; }
   table.fam-table th {
-    background: linear-gradient(135deg, #0b132b, #1d4ed8);
+    background: linear-gradient(135deg, #0b132b, #0052d4);
     color: #fbbf24; padding: 14px 12px; white-space: nowrap; font-size: 15px; font-weight: bold;
   }
   table.fam-table td {
@@ -200,8 +208,9 @@
   .st-no { color: #e11d48; }
   .footer-badge { text-align: center; margin-top: 22px; }
   .footer-badge span {
-    background: #fff; padding: 5px 16px; border-radius: 20px;
-    font-size: 12px; font-weight: bold; color: #0b132b;
+    background: #fff; padding: 6px 18px; border-radius: 20px;
+    font-size: 13px; font-weight: bold; color: #0b132b;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   }
 </style>
 </head>
@@ -220,16 +229,17 @@
 </div>
 
 <div class="ticker-wrap">
-  <div class="ticker-text" id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</div>
+  <div class="ticker-line">
+    <span class="ticker-badge" id="tickerLogo">C12</span>
+    <span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span>
+  </div>
 </div>
 
 <header>
   <div class="brand-right">
-    <div class="logo-circle" id="appLogo">C12</div>
-    <div>
-      <h1 class="header-title" id="appTitle">بوابة الاستعلام</h1>
-      <span class="header-badge" id="modeBadge">أوفلاين (شامل)</span>
-    </div>
+    <div class="logo-box" id="appLogo">C12</div>
+    <h1 class="header-title" id="appTitle">علوشي</h1>
+    <span class="header-badge" id="modeBadge">أوفلاين (شامل)</span>
   </div>
   <div class="header-btns">
     <a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a>
@@ -239,29 +249,28 @@
 <div class="container">
   <div id="screen1">
     <div class="search-card">
-      <span class="gov-strip-label">نطاق البحث (اسحب الشريط لاختيار المحافظة):</span>
-      <div class="gov-strip" id="govStrip"></div>
-
-      <span class="field-lbl c-blue">الاسم الثلاثي</span>
-      <input type="text" class="input-field" id="fullName" placeholder="الاسم الأول والأب والجد...">
-
-      <div class="row-2">
-        <div>
-          <span class="field-lbl c-amber">رقم الناخب</span>
-          <input type="number" class="input-field" id="voterId" placeholder="رقم الناخب">
-        </div>
-        <div>
-          <span class="field-lbl c-teal">رقم العائلة</span>
-          <input type="number" class="input-field" id="famNo" placeholder="رقم العائلة">
-        </div>
+      <div class="scope-bar">
+        <span id="govScopeLabel">بحث عام في كافة المحافظات</span>
+        <button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button>
       </div>
 
-      <span class="field-lbl c-rose">مركز التموين / التسجيل</span>
-      <input type="text" class="input-field" id="vrcSearch" list="vrcList" placeholder="رقم أو اسم مركز التموين">
+      <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
+      <input type="number" class="input-pill" id="voterId" placeholder="رقم الناخب">
+
+      <div class="row-2">
+        <input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة">
+        <input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين">
+      </div>
       <datalist id="vrcList"></datalist>
 
-      <button class="btn-submit" onclick="searchNow()">موافق (بحث)</button>
+      <div class="action-row">
+        <button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button>
+        <button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button>
+      </div>
     </div>
+
+    <div class="gov-section-title">يرجى اختيار المحافظة أو البحث العام مباشرة</div>
+    <div class="gov-grid" id="govGrid"></div>
   </div>
 
   <div id="screen2">
@@ -269,7 +278,7 @@
       <button class="btn-new-search" onclick="goScreen(1)">بحث جديد</button>
       <div class="count-pill">
         <span id="resCountText">(0) نتيجة</span>
-        <div class="logo-circle" style="width:32px;height:32px;font-size:12px;">C12</div>
+        <div class="logo-box" style="min-width:34px;height:30px;font-size:11px;border-radius:10px;">C12</div>
       </div>
     </div>
     <div id="resultsList"></div>
@@ -278,7 +287,7 @@
   <div id="screen3">
     <div class="top-nav-bar">
       <button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button>
-      <strong id="detPersonTitle" style="color:#1e3a8a;font-size:15px;">تفاصيل العائلة</strong>
+      <strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong>
     </div>
     <div id="detSummaryBox"></div>
     <div class="table-hint">
@@ -313,41 +322,43 @@ let DEV_NAME = "Android Device";
 let SELECTED_GOV = "";
 window.famMembersList = [];
 
-const IRAQ_GOVS = [
-  {id: "22", name: "بغداد"}, {id: "32", name: "البصرة"}, {id: "13", name: "نينوى"},
-  {id: "25", name: "النجف"}, {id: "27", name: "كربلاء"}, {id: "23", name: "بابل"},
-  {id: "19", name: "الأنبار"}, {id: "21", name: "ديالى"}, {id: "18", name: "صلاح الدين"},
-  {id: "14", name: "كركوك"}, {id: "33", name: "ذي قار"}, {id: "28", name: "ميسان"},
-  {id: "31", name: "واسط"}, {id: "26", name: "القادسية"}, {id: "24", name: "المثنى"},
-  {id: "11", name: "أربيل"}, {id: "15", name: "السليمانية"}, {id: "16", name: "دهوك"}
+const ORDERED_GOVS = [
+  {id: "24", name: "مثنى"}, {id: "25", name: "نجف"}, {id: "13", name: "نينوى"},
+  {id: "28", name: "ميسان"}, {id: "11", name: "اربيل"}, {id: "16", name: "دهوك"},
+  {id: "21", name: "ديالى"}, {id: "14", name: "كركوك"}, {id: "15", name: "سليمانية"},
+  {id: "27", name: "كربلاء"}, {id: "18", name: "صلاح الدين"}, {id: "26", name: "قادسية"},
+  {id: "23", name: "بابل"}, {id: "22", name: "بغداد"}, {id: "31", name: "واسط"},
+  {id: "18", name: "بلد"}, {id: "32", name: "بصرة"}, {id: "33", name: "ذي قار"},
+  {id: "19", name: "الانبار", full: true}
 ];
 
-function renderGovStrip(list) {
-  const strip = document.getElementById("govStrip");
-  strip.innerHTML = "";
-  const allBtn = document.createElement("button");
-  allBtn.className = "gov-pill-btn active";
-  allBtn.id = "govBtnAll";
-  allBtn.textContent = "كل العراق (شامل)";
-  allBtn.onclick = function() { selectGov("", "أوفلاين (شامل)", allBtn); };
-  strip.appendChild(allBtn);
-
-  (list || IRAQ_GOVS).forEach(function(g) {
+function renderGovGrid() {
+  const grid = document.getElementById("govGrid");
+  grid.innerHTML = "";
+  ORDERED_GOVS.forEach(function(g) {
     const b = document.createElement("button");
-    b.className = "gov-pill-btn";
-    b.textContent = g.name || g.GovName;
-    const gId = g.id || g.GovNo;
-    const gName = g.name || g.GovName;
-    b.onclick = function() { selectGov(gId, gName, b); };
-    strip.appendChild(b);
+    b.className = "gov-btn" + (g.full ? " span-full" : "");
+    b.textContent = g.name;
+    b.onclick = function() { selectGov(g.id, "محافظة " + g.name, b); };
+    grid.appendChild(b);
   });
 }
 
-function selectGov(id, name, btnEl) {
+function selectGov(id, label, btnEl) {
   SELECTED_GOV = id;
-  document.getElementById("modeBadge").textContent = name;
-  document.querySelectorAll(".gov-pill-btn").forEach(function(b) { b.classList.remove("active"); });
+  document.getElementById("govScopeLabel").textContent = label;
+  document.getElementById("modeBadge").textContent = id ? label : "أوفلاين (شامل)";
+  document.getElementById("clearGovBtn").style.display = id ? "inline-block" : "none";
+  document.querySelectorAll(".gov-btn").forEach(function(b) { b.classList.remove("active"); });
   if (btnEl) btnEl.classList.add("active");
+}
+
+function resetAllFields() {
+  document.getElementById("fullName").value = "";
+  document.getElementById("voterId").value = "";
+  document.getElementById("famNo").value = "";
+  document.getElementById("vrcSearch").value = "";
+  selectGov("", "بحث عام في كافة المحافظات", null);
 }
 
 function goScreen(num) {
@@ -381,10 +392,11 @@ function applyRemoteBranding(res) {
     document.getElementById("lockContactBtn").href = res.contactUrl;
     document.getElementById("mainContactBtn").href = res.contactUrl;
   }
-  if (res.logoUrl) {
-    const imgTag = '<img src="' + res.logoUrl + '" onerror="this.parentElement.textContent=\'C12\'">';
-    document.getElementById("appLogo").innerHTML = imgTag;
-    document.getElementById("lockLogo").innerHTML = imgTag;
+  const logoTxt = res.logoText || res.logo || "";
+  if (logoTxt) {
+    document.getElementById("appLogo").textContent = logoTxt;
+    document.getElementById("lockLogo").textContent = logoTxt;
+    document.getElementById("tickerLogo").textContent = logoTxt;
   }
 }
 
@@ -393,7 +405,7 @@ async function verifyWithServer(code, action) {
     const r = await fetch(SERVER + "/api/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME, action: action || "online" })
+      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME, app: "voter", action: action || "online" })
     });
     return await r.json();
   } catch (e) {
@@ -419,15 +431,19 @@ async function activateApp() {
 }
 
 function startHeartbeat(code) {
-  setInterval(async function() {
-    const res = await verifyWithServer(code, "online");
+  if (window.hbTimer) clearInterval(window.hbTimer);
+  window.hbTimer = setInterval(async function() {
+    const saved = localStorage.getItem("verifiedCode");
+    if (!saved) return;
+    const res = await verifyWithServer(saved, "online");
     if (!res.ok && !res.offline) {
       document.getElementById("lockScreen").style.display = "flex";
       document.getElementById("lockMsg").textContent = res.msg;
-    } else applyRemoteBranding(res);
-  }, 12000);
-  window.addEventListener("beforeunload", function() { verifyWithServer(code, "offline"); });
-  document.addEventListener("visibilitychange", function() { verifyWithServer(code, document.hidden ? "offline" : "online"); });
+    } else if (res.ok) {
+      document.getElementById("lockScreen").style.display = "none";
+      applyRemoteBranding(res);
+    }
+  }, 10000);
 }
 async function dbQuery(sql, params) {
   if (window.AndroidBridge) return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
@@ -437,8 +453,6 @@ async function dbQuery(sql, params) {
 async function initDB() {
   setTimeout(async function() {
     try {
-      const govs = await dbQuery("SELECT GovNo, GovName FROM GovernorateHD ORDER BY GovNo");
-      if (govs.length > 0) renderGovStrip(govs);
       const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
       const dl = document.getElementById("vrcList");
       vrcs.forEach(function(v) {
@@ -455,7 +469,7 @@ async function searchNow() {
   const voterTxt = document.getElementById("voterId").value.trim();
   const famTxt = document.getElementById("famNo").value.trim();
   const vrcTxt = document.getElementById("vrcSearch").value.trim();
-  if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم الثلاثي أو رقم الناخب أو العائلة");
+  if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم أو رقم الناخب أو العائلة");
 
   let where = [], params = [];
   if (SELECTED_GOV) { where.push("p.GOV_MOT_ID = ?"); params.push(SELECTED_GOV); }
@@ -591,7 +605,7 @@ async function openFamilyTable(idx) {
 }
 
 window.onload = async function() {
-  renderGovStrip();
+  renderGovGrid();
   getDeviceInfo();
   const saved = localStorage.getItem("verifiedCode");
   if (saved) {
@@ -602,4 +616,3 @@ window.onload = async function() {
 </script>
 </body>
 </html>
-
