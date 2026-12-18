@@ -1,7 +1,5 @@
-name = "helpdesk"
-main = "worker.js"
+name = "helpdesk-c12"
 compatibility_date = "2024-01-01"
 
-[[kv_namespaces]]
-binding = "KV"
-id = "548fbbd3b4e3403fa3b874cef1e5d4b4"
+[assets]
+directory = "./www"
