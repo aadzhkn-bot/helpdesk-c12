@@ -1,13 +1,11 @@
+import html from "./www/index.html";
+
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    
-    // إذا كان المستخدم يفتح الصفحة الرئيسية، اجلب index.html صراحةً
-    if (url.pathname === "/" || url.pathname === "") {
-      url.pathname = "/index.html";
-      return env.ASSETS.fetch(new Request(url, request));
-    }
-    
-    return env.ASSETS.fetch(request);
-  }
+  async fetch() {
+    return new Response(html, {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+      },
+    });
+  },
 };
