@@ -1,90 +1,84 @@
 name: Build Offline HelpDesk APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
-  workflow_dispatch:
-    inputs:
-      db_url:
-        description: 'رابط مباشر لملف ok.db.xz المضغوط'
-        required: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+          distribution: 'temurin'
 
       - name: Create Android Project & Generate C12 Icon
+        run: |
+          pip install pillow || true
+          mkdir -p app/src/main/java/com/code12/helpdesk
+          mkdir -p app/src/main/assets/www
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          cp -r www/* app/src/main/assets/www/
+          gh release download v1.0 -p "ok.db.xz" -D app/src/main/assets/
+          python3 -c '
+          from PIL import Image, ImageDraw, ImageFont
+          s = 512
+          img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+          d = ImageDraw.Draw(img)
+          d.ellipse((16, 16, s-16, s-16), fill=(11, 19, 43, 255), outline=(56, 189, 248, 255), width=16)
+          d.ellipse((42, 42, s-42, s-42), outline=(245, 158, 11, 255), width=5)
+          try:
+              f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 175)
+          except:
+              f = ImageFont.load_default()
+          bb = d.textbbox((0, 0), "C12", font=f)
+          d.text(((s-(bb[2]-bb[0]))/2, (s-(bb[3]-bb[1]))/2 - 15), "C12", fill=(56, 189, 248, 255), font=f)
+          img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+          img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png")
+          '
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p app/src/main/java/com/iraq/helpdesk
-          mkdir -p app/src/main/assets/www
-          mkdir -p app/src/main/res/drawable
-          cp -r www/* app/src/main/assets/www/
-
-          # توليد أيقونة C12 الدائرية الفاخرة بألوان كحلية وسماوية وإطار ذهبي
-          python3 -c "
-          from PIL import Image, ImageDraw, ImageFont
-          img = Image.new('RGBA', (512, 512), (0, 0, 0, 0))
-          draw = ImageDraw.Draw(img)
-          draw.ellipse((16, 16, 496, 496), fill='#0b132b', outline='#38bdf8', width=18)
-          draw.ellipse((38, 38, 474, 474), outline='#f59e0b', width=5)
-          try:
-              font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 175)
-          except:
-              font = ImageFont.load_default()
-          bbox = draw.textbbox((0, 0), 'C12', font=font)
-          w, h = bbox[2] - bbox[0], bbox[3] - bbox[1]
-          draw.text(((512 - w) / 2, (512 - h) / 2 - 20), 'C12', fill='#38bdf8', font=font)
-          img.save('app/src/main/res/drawable/ic_launcher.png')
-          " || true
-
-          if [ -n "${{ github.event.inputs.db_url }}" ]; then
-            curl -L "${{ github.event.inputs.db_url }}" -o app/src/main/assets/db.xz
-          else
-            gh release download --pattern "*.xz" -D app/src/main/assets/ || true
-            mv app/src/main/assets/*.xz app/src/main/assets/db.xz 2>/dev/null || true
-          fi
-      - name: Write Gradle, Manifest & Java Bridge
+      - name: Write Gradle & Manifest
         run: |
           cat << 'EOF' > settings.gradle
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "HelpDesk"
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "HelpDeskC12"
           include ':app'
           EOF
 
           cat << 'EOF' > build.gradle
-          plugins { id 'com.android.application' version '8.2.2' apply false }
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
           EOF
 
           cat << 'EOF' > app/build.gradle
           plugins { id 'com.android.application' }
           android {
-              namespace 'com.iraq.helpdesk'
+              namespace 'com.code12.helpdesk'
               compileSdk 34
               defaultConfig {
-                  applicationId "com.iraq.helpdesk"
+                  applicationId "com.code12.helpdesk"
                   minSdk 24
                   targetSdk 34
                   versionCode 1
                   versionName "1.0"
               }
-              androidResources {
-                  noCompress 'xz', 'db'
-              }
+              aaptOptions { noCompress += "xz" }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
@@ -98,8 +92,13 @@ jobs:
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
-              <application android:label="بوابة الاستعلام - C12" android:icon="@drawable/ic_launcher" android:roundIcon="@drawable/ic_launcher" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
-                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize">
+              <application
+                  android:label="بوابة الاستعلام"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@android:style/Theme.NoTitleBar">
+                  <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -108,10 +107,10 @@ jobs:
               </application>
           </manifest>
           EOF
-
-          cat << 'EOF' > app/src/main/java/com/iraq/helpdesk/MainActivity.java
-          package com.iraq.helpdesk;
-
+      - name: Write Java Bridge & Build APK
+        run: |
+          cat << 'EOF' > app/src/main/java/com/code12/helpdesk/MainActivity.java
+          package com.code12.helpdesk;
           import android.app.Activity;
           import android.database.Cursor;
           import android.database.sqlite.SQLiteDatabase;
@@ -125,81 +124,79 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import org.tukaani.xz.XZInputStream;
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.io.InputStream;
+          import java.io.*;
 
           public class MainActivity extends Activity {
               private SQLiteDatabase db;
+              private WebView webView;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  WebView wv = new WebView(this);
-                  WebSettings ws = wv.getSettings();
+                  webView = new WebView(this);
+                  setContentView(webView);
+                  WebSettings ws = webView.getSettings();
                   ws.setJavaScriptEnabled(true);
                   ws.setDomStorageEnabled(true);
                   ws.setAllowFileAccess(true);
-                  wv.setWebViewClient(new WebViewClient());
-                  wv.addJavascriptInterface(new Bridge(), "AndroidBridge");
-                  setContentView(wv);
-                  wv.loadUrl("file:///android_asset/www/index.html");
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+                  new Thread(() -> {
+                      try {
+                          File dbFile = getDatabasePath("ok.db");
+                          if (!dbFile.exists()) {
+                              dbFile.getParentFile().mkdirs();
+                              InputStream is = getAssets().open("ok.db.xz");
+                              XZInputStream xzIn = new XZInputStream(new BufferedInputStream(is));
+                              FileOutputStream fos = new FileOutputStream(dbFile);
+                              byte[] buf = new byte[65536];
+                              int n;
+                              while ((n = xzIn.read(buf)) != -1) fos.write(buf, 0, n);
+                              fos.close(); xzIn.close();
+                          }
+                          db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+                          runOnUiThread(() -> webView.loadUrl("file:///android_asset/www/index.html"));
+                      } catch (Exception e) {
+                          e.printStackTrace();
+                      }
+                  }).start();
+                  webView.loadData("<html dir='rtl'><body style='background:#0b132b;color:#38bdf8;font-family:sans-serif;text-align:center;padding-top:40%'><h2>جاري تجهيز قاعدة البيانات الضخمة لأول مرة...</h2><p>يرجى الانتظار دقيقة واحدة</p></body></html>", "text/html", "UTF-8");
               }
 
-              private synchronized SQLiteDatabase getDb() throws Exception {
-                  if (db != null && db.isOpen()) return db;
-                  File outFile = new File(getFilesDir(), "ok.db");
-                  if (!outFile.exists() || outFile.length() < 1000000) {
-                      InputStream is = getAssets().open("db.xz");
-                      XZInputStream xzis = new XZInputStream(is);
-                      FileOutputStream fos = new FileOutputStream(outFile);
-                      byte[] buf = new byte[65536];
-                      int len;
-                      while ((len = xzis.read(buf)) != -1) fos.write(buf, 0, len);
-                      fos.close();
-                      xzis.close();
-                  }
-                  db = SQLiteDatabase.openDatabase(outFile.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY);
-                  return db;
-              }
-
-              public class Bridge {
+              class Bridge {
                   @JavascriptInterface
                   public String getDeviceInfo() {
                       try {
                           JSONObject o = new JSONObject();
-                          String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                          String name = Build.MANUFACTURER.toUpperCase() + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ")";
-                          o.put("id", id);
-                          o.put("name", name);
+                          o.put("id", Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID));
+                          o.put("name", Build.MANUFACTURER + " " + Build.MODEL);
                           return o.toString();
-                      } catch (Exception e) {
-                          return "{\"id\":\"unknown\",\"name\":\"Android\"}";
-                      }
+                      } catch (Exception e) { return "{}"; }
                   }
 
                   @JavascriptInterface
                   public String query(String sql, String paramsJson) {
                       JSONArray arr = new JSONArray();
+                      if (db == null) return "[]";
                       try {
                           JSONArray pArr = new JSONArray(paramsJson);
                           String[] args = new String[pArr.length()];
                           for (int i = 0; i < pArr.length(); i++) args[i] = pArr.getString(i);
-                          Cursor c = getDb().rawQuery(sql, args);
-                          String[] cols = c.getColumnNames();
+                          Cursor c = db.rawQuery(sql, args);
                           while (c.moveToNext()) {
                               JSONObject row = new JSONObject();
-                              for (int i = 0; i < cols.length; i++) row.put(cols[i], c.getString(i));
+                              for (int i = 0; i < c.getColumnCount(); i++) {
+                                  row.put(c.getColumnName(i), c.getString(i));
+                              }
                               arr.put(row);
                           }
                           c.close();
-                      } catch (Exception e) {}
+                      } catch (Exception e) { e.printStackTrace(); }
                       return arr.toString();
                   }
               }
           }
           EOF
-
           gradle wrapper --gradle-version 8.5
           ./gradlew assembleDebug
 
