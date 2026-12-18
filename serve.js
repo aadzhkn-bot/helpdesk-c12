@@ -1,6 +1,13 @@
 export default {
   async fetch(request, env) {
-    // جلب الملفات مباشرة من مجلد www المدمج في Cloudflare
+    const url = new URL(request.url);
+    
+    // إذا كان المستخدم يفتح الصفحة الرئيسية، اجلب index.html صراحةً
+    if (url.pathname === "/" || url.pathname === "") {
+      url.pathname = "/index.html";
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+    
     return env.ASSETS.fetch(request);
   }
 };
