@@ -387,29 +387,17 @@ window.onload = async function() {
 </script>
 </body>
 </html>`;
-const adminLines = [
-  '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم - CODE 12</title>',
-  '<style>body{font-family:Tahoma;background:#0b132b;color:#fff;padding:15px;max-width:600px;margin:auto}.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:1px solid #38bdf8}input,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:none;font-size:15px}button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}.btn-del{background:#e11d48;width:auto;padding:5px 10px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:right}</style></head>',
-  '<body><h2>لوحة تحكم علوشي (C12)</h2>',
-  '<div class="card"><h3>إعدادات التطبيق</h3><input id="t" placeholder="عنوان التطبيق"><input id="a" placeholder="نص الشريط المتحرك"><input id="c" placeholder="رابط التواصل"><input id="l" placeholder="نص الشعار"><button onclick="saveSet()">حفظ الإعدادات</button></div>',
-  '<div class="card"><h3>توليد كود تفعيل جديد</h3><input id="nc" placeholder="اكتب كود جديد"><button onclick="addCode()">إضافة الكود</button><table><thead><tr><th>الكود</th><th>الجهاز</th><th>إجراء</th></tr></thead><tbody id="tb"></tbody></table></div>',
-  '<script>',
-  'async function load(){const r=await fetch("/api/admin/data").then(x=>x.json());t.value=r.set.title||"";a.value=r.set.adText||"";c.value=r.set.contactUrl||"";l.value=r.set.logoText||"";tb.innerHTML=r.codes.map(x=>"<tr><td>"+x.code+"</td><td>"+(x.deviceName||"غير مفعل")+"</td><td><button class=btn-del onclick=delCode(\'"+x.code+"\')>حذف</button></td></tr>").join("");}',
-  'async function saveSet(){await fetch("/api/admin/settings",{method:"POST",body:JSON.stringify({title:t.value,adText:a.value,contactUrl:c.value,logoText:l.value})});alert("تم الحفظ");}',
-  'async function addCode(){if(!nc.value)return;await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"add",code:nc.value})});nc.value="";load();}',
-  'async function delCode(x){await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"del",code:x})});load();}',
-  'load();</script></body></html>'
-];
+const adminHtml = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم</title><style>body{font-family:Tahoma;background:#0b132b;color:#fff;padding:15px;max-width:600px;margin:auto}.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:1px solid #38bdf8}input,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:none;font-size:15px}button{background:#0284c7;color:#fff;font-weight:bold}table{width:100%;margin-top:10px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:right}</style></head><body><h2>لوحة تحكم علوشي</h2><div class="card"><h3>إعدادات التطبيق</h3><input id="t" placeholder="العنوان"><input id="a" placeholder="الشريط"><input id="c" placeholder="الرابط"><input id="l" placeholder="الشعار"><button onclick="saveSet()">حفظ</button></div><div class="card"><h3>الأكواد</h3><input id="nc" placeholder="كود جديد"><button onclick="addCode()">إضافة</button><table id="tb"></table></div><script>async function load(){const r=await fetch("/api/admin/data").then(x=>x.json());t.value=r.set.title||"";a.value=r.set.adText||"";c.value=r.set.contactUrl||"";l.value=r.set.logoText||"";tb.innerHTML=r.codes.map(x=>"<tr><td>"+x.code+"</td><td>"+(x.deviceName||"جديد")+"</td><td><button style=background:#e11d48 onclick=delCode(this.dataset.c) data-c="+x.code+">حذف</button></td></tr>").join("")}async function saveSet(){await fetch("/api/admin/settings",{method:"POST",body:JSON.stringify({title:t.value,adText:a.value,contactUrl:c.value,logoText:l.value})});alert("تم")}async function addCode(){if(!nc.value)return;await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"add",code:nc.value})});nc.value="";load()}async function delCode(x){await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"del",code:x})});load()}load()</script></body></html>';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/admin") return new Response(adminLines.join(""), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/admin") return new Response(adminHtml, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     if (url.pathname === "/api/verify" && request.method === "POST") {
       const b = await request.json();
       const row = await env.DB.prepare("SELECT * FROM codes WHERE code = ?").bind(b.code).first();
-      if (!row || row.status !== "active") return Response.json({ ok: false, msg: "كود التفعيل غير صحيح أو محظور" });
-      if (row.deviceId && row.deviceId !== b.deviceId) return Response.json({ ok: false, msg: "الكود مستخدم على جهاز آخر" });
+      if (!row || row.status !== "active") return Response.json({ ok: false, msg: "كود التفعيل غير صحيح" });
+      if (row.deviceId && row.deviceId !== b.deviceId) return Response.json({ ok: false, msg: "مستخدم على جهاز آخر" });
       if (!row.deviceId) await env.DB.prepare("UPDATE codes SET deviceId = ?, deviceName = ? WHERE code = ?").bind(b.deviceId, b.deviceName, b.code).run();
       const set = await env.DB.prepare("SELECT * FROM settings WHERE id = 1").first();
       return Response.json({ ok: true, ...set });
