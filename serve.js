@@ -17,18 +17,20 @@ export default {
       try {
         const sqlUrl = "https://raw.githubusercontent." + "com/aadzhkn-bot/helpdesk-c12/main/real_sample.sql?t=" + Date.now();
         const r = await fetch(sqlUrl);
-        if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد في المستودع", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
         const text = await r.text();
-        const stmts = text.split(";\n").map(s => s.trim()).filter(s => s.startsWith("INSERT") || s.startsWith("CREATE"));
-        
-        // حذف السجلات التجريبية القديمة قبل استيراد بياناتك الحقيقية
+
+        const inserts = text.split("\n")
+          .map(l => l.trim())
+          .filter(l => l.startsWith("INSERT OR REPLACE INTO") && l.endsWith(";"));
+
         try {
           await env.DB.prepare("DELETE FROM PersonHD WHERE PER_ID IN ('10001','10002','10003','100200300','100200301','100200302')").run();
         } catch (e) {}
 
         let okCount = 0;
-        for (let i = 0; i < stmts.length; i += 50) {
-          const chunk = stmts.slice(i, i + 50).map(stmt => env.DB.prepare(stmt));
+        for (let i = 0; i < inserts.length; i += 50) {
+          const chunk = inserts.slice(i, i + 50).map(stmt => env.DB.prepare(stmt));
           await env.DB.batch(chunk);
           okCount += chunk.length;
         }
