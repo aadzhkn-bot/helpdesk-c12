@@ -32,95 +32,121 @@ jobs:
 
       - name: Write Java Bridge & Build APK
         run: |
-          mkdir -p app/src/main/java/com/code12/helpdesk
-          printf 'rootProject.name = "HelpDeskCode12"\ninclude ":app"\n' > settings.gradle
-          printf 'buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects { repositories { google(); mavenCentral() } }\n' > build.gradle
-          printf 'apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  androidResources { noCompress "db" }\n}\n' > app/build.gradle
-          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n  <uses-permission android:name="android.permission.INTERNET" />\n  <application android:label="علوشي - الناخب C12" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">\n    <activity android:name=".MainActivity" android:exported="true">\n      <intent-filter>\n        <action android:name="android.intent.action.MAIN" />\n        <category android:name="android.intent.category.LAUNCHER" />\n      </intent-filter>\n    </activity>\n  </application>\n</manifest>\n' > app/src/main/AndroidManifest.xml
+          python3 - << 'PYEOF'
+          import os
 
-          python3 -c '
-          code = """package com.code12.helpdesk;
-          import android.app.Activity;
-          import android.database.Cursor;
-          import android.database.sqlite.SQLiteDatabase;
-          import android.os.Bundle;
-          import android.provider.Settings;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import org.json.JSONArray;
-          import org.json.JSONObject;
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.io.InputStream;
+          os.makedirs("app/src/main/java/com/code12/helpdesk", exist_ok=True)
 
-          public class MainActivity extends Activity {
-              private SQLiteDatabase db;
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  WebView web = new WebView(this);
-                  setContentView(web);
-                  WebSettings s = web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setAllowFileAccess(true);
-                  copyDatabaseIfNeeded();
-                  File dbFile = getDatabasePath("ok.db");
-                  db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);
-                  web.addJavascriptInterface(new Bridge(), "AndroidBridge");
-                  web.setWebViewClient(new WebViewClient());
-                  web.loadUrl("file:///android_asset/www/index.html");
-              }
-              private void copyDatabaseIfNeeded() {
-                  File dbFile = getDatabasePath("ok.db");
-                  if (dbFile.exists() && dbFile.length() > 1000000) return;
-                  dbFile.getParentFile().mkdirs();
-                  try (InputStream is = getAssets().open("ok.db"); FileOutputStream os = new FileOutputStream(dbFile)) {
-                      byte[] buf = new byte[65536];
-                      int len;
-                      while ((len = is.read(buf)) > 0) os.write(buf, 0, len);
-                  } catch (Exception e) { e.printStackTrace(); }
-              }
-              public class Bridge {
-                  @JavascriptInterface
-                  public String getDeviceId() {
-                      return Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                  }
-                  @JavascriptInterface
-                  public String getDeviceName() {
-                      return android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
-                  }
-                  @JavascriptInterface
-                  public String query(String sql, String paramsJson) {
-                      JSONArray arr = new JSONArray();
-                      try {
-                          JSONArray pArr = new JSONArray(paramsJson);
-                          String[] args = new String[pArr.length()];
-                          for (int i = 0; i < pArr.length(); i++) args[i] = pArr.getString(i);
-                          Cursor c = db.rawQuery(sql, args);
-                          String[] cols = c.getColumnNames();
-                          while (c.moveToNext()) {
-                              JSONObject obj = new JSONObject();
-                              for (int i = 0; i < cols.length(); i++) obj.put(cols[i], c.getString(i));
-                              arr.put(obj);
-                          }
-                          c.close();
-                      } catch (Exception e) { e.printStackTrace(); }
-                      return arr.toString();
-                  }
-                  @JavascriptInterface
-                  public void exitApp() { finish(); }
-              }
-          }
-          """
-          open("app/src/main/java/com/code12/helpdesk/MainActivity.java", "w").write("\n".join(line.strip() for line in code.splitlines()))
-          '
+          with open("settings.gradle", "w", encoding="utf-8") as f:
+              f.write('rootProject.name = "HelpDeskCode12"\ninclude ":app"\n')
+
+          with open("build.gradle", "w", encoding="utf-8") as f:
+              f.write('buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects { repositories { google(); mavenCentral() } }\n')
+
+          with open("app/build.gradle", "w", encoding="utf-8") as f:
+              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  androidResources { noCompress "db" }\n}\n')
+
+          ns = "http://schemas.android" + ".com/apk/res/android"
+          manifest_lines = [
+              '<?xml version="1.0" encoding="utf-8"?>',
+              f'<manifest xmlns:android="{ns}">',
+              '  <uses-permission android:name="android.permission.INTERNET" />',
+              '  <application android:label="علوشي - الناخب C12" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">',
+              '    <activity android:name=".MainActivity" android:exported="true">',
+              '      <intent-filter>',
+              '        <action android:name="android.intent.action.MAIN" />',
+              '        <category android:name="android.intent.category.LAUNCHER" />',
+              '      </intent-filter>',
+              '    </activity>',
+              '  </application>',
+              '</manifest>'
+          ]
+          with open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8") as f:
+              f.write("\n".join(manifest_lines) + "\n")
+
+          java_lines = [
+              'package com.code12.helpdesk;',
+              'import android.app.Activity;',
+              'import android.database.Cursor;',
+              'import android.database.sqlite.SQLiteDatabase;',
+              'import android.os.Bundle;',
+              'import android.provider.Settings;',
+              'import android.webkit.JavascriptInterface;',
+              'import android.webkit.WebSettings;',
+              'import android.webkit.WebView;',
+              'import android.webkit.WebViewClient;',
+              'import org.json.JSONArray;',
+              'import org.json.JSONObject;',
+              'import java.io.File;',
+              'import java.io.FileOutputStream;',
+              'import java.io.InputStream;',
+              'public class MainActivity extends Activity {',
+              '  private SQLiteDatabase db;',
+              '  @Override',
+              '  protected void onCreate(Bundle savedInstanceState) {',
+              '    super.onCreate(savedInstanceState);',
+              '    WebView web = new WebView(this);',
+              '    setContentView(web);',
+              '    WebSettings s = web.getSettings();',
+              '    s.setJavaScriptEnabled(true);',
+              '    s.setDomStorageEnabled(true);',
+              '    s.setAllowFileAccess(true);',
+              '    copyDatabaseIfNeeded();',
+              '    File dbFile = getDatabasePath("ok.db");',
+              '    db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);',
+              '    web.addJavascriptInterface(new Bridge(), "AndroidBridge");',
+              '    web.setWebViewClient(new WebViewClient());',
+              '    web.loadUrl("file:///android_asset/www/index.html");',
+              '  }',
+              '  private void copyDatabaseIfNeeded() {',
+              '    File dbFile = getDatabasePath("ok.db");',
+              '    if (dbFile.exists() && dbFile.length() > 1000000) return;',
+              '    dbFile.getParentFile().mkdirs();',
+              '    try (InputStream is = getAssets().open("ok.db"); FileOutputStream os = new FileOutputStream(dbFile)) {',
+              '      byte[] buf = new byte[65536];',
+              '      int len;',
+              '      while ((len = is.read(buf)) > 0) os.write(buf, 0, len);',
+              '    } catch (Exception e) { e.printStackTrace(); }',
+              '  }',
+              '  public class Bridge {',
+              '    @JavascriptInterface',
+              '    public String getDeviceId() {',
+              '      return Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);',
+              '    }',
+              '    @JavascriptInterface',
+              '    public String getDeviceName() {',
+              '      return android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;',
+              '    }',
+              '    @JavascriptInterface',
+              '    public String query(String sql, String paramsJson) {',
+              '      JSONArray arr = new JSONArray();',
+              '      try {',
+              '        JSONArray pArr = new JSONArray(paramsJson);',
+              '        String[] args = new String[pArr.length()];',
+              '        for (int i = 0; i < pArr.length(); i++) args[i] = pArr.getString(i);',
+              '        Cursor c = db.rawQuery(sql, args);',
+              '        String[] cols = c.getColumnNames();',
+              '        while (c.moveToNext()) {',
+              '          JSONObject obj = new JSONObject();',
+              '          for (int i = 0; i < cols.length(); i++) obj.put(cols[i], c.getString(i));',
+              '          arr.put(obj);',
+              '        }',
+              '        c.close();',
+              '      } catch (Exception e) { e.printStackTrace(); }',
+              '      return arr.toString();',
+              '    }',
+              '    @JavascriptInterface',
+              '    public void exitApp() { finish(); }',
+              '  }',
+              '}'
+          ]
+          with open("app/src/main/java/com/code12/helpdesk/MainActivity.java", "w", encoding="utf-8") as f:
+              f.write("\n".join(java_lines) + "\n")
+          PYEOF
 
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
