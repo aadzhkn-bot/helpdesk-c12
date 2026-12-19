@@ -13,6 +13,23 @@ export default {
       return new Response(getAdminPage(), { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
 
+    if (url.pathname === "/api/import-real") {
+      try {
+        const sqlUrl = "https://raw.githubusercontent." + "com/aadzhkn-bot/helpdesk-c12/main/real_sample.sql?t=" + Date.now();
+        const r = await fetch(sqlUrl);
+        if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد في المستودع", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        const text = await r.text();
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l.startsWith("INSERT") || l.startsWith("CREATE"));
+        for (let i = 0; i < lines.length; i += 100) {
+          const chunk = lines.slice(i, i + 100).map(stmt => env.DB.prepare(stmt));
+          await env.DB.batch(chunk);
+        }
+        return new Response("تم استيراد (" + lines.length + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      } catch (e) {
+        return new Response("خطأ أثناء الاستيراد: " + e.message, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+    }
+
     if (url.pathname === "/api/verify" && request.method === "POST") {
       try {
         const body = await request.json();
