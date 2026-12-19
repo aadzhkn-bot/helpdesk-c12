@@ -20,13 +20,20 @@ export default {
         if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
         const text = await r.text();
 
-        const dropTables = ["PersonHD", "GovernorateHD", "Comp", "VRC_HD", "PC_HD", "Rigestered_CaseTB", "VoterCard_StatusTB"];
-        await env.DB.batch(dropTables.map(t => env.DB.prepare("DROP TABLE IF EXISTS " + t)));
+        const tables = ["PersonHD", "GovernorateHD", "Comp", "VRC_HD", "PC_HD", "Rigestered_CaseTB", "VoterCard_StatusTB"];
+        await env.DB.batch(tables.map(t => env.DB.prepare("DROP TABLE IF EXISTS " + t)));
 
-        const createMatches = text.match(/CREATE TABLE IF NOT EXISTS[\s\S]*?\);/g) || [];
-        for (const cSql of createMatches) {
-          const cleanCreate = cSql.replace(/\s+/g, " ").trim();
-          await env.DB.prepare(cleanCreate).run();
+        // استخراج البنية الحقيقية لكل جدول من ملفك وتنظيفها من أقواس SQLite
+        const blocks = text.split(";\n");
+        for (const b of blocks) {
+          const clean = b.trim();
+          if (clean.startsWith("CREATE TABLE")) {
+            const fixedCreate = clean
+              .replace(/CREATE TABLE IF NOT EXISTS/i, "CREATE TABLE")
+              .replace(/\[|\]/g, '"')
+              .replace(/\s+/g, " ");
+            await env.DB.prepare(fixedCreate).run();
+          }
         }
 
         const inserts = text.split("\n")
@@ -39,7 +46,7 @@ export default {
           await env.DB.batch(chunk);
           okCount += chunk.length;
         }
-        return new Response("تم استبدال الجداول القديمة واستيراد (" + okCount + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response("تم بنجاح 100%! تم إنشاء جداولك الحقيقية واستيراد (" + okCount + ") سجل!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       } catch (e) {
         return new Response("خطأ أثناء الاستيراد: " + e.message, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
