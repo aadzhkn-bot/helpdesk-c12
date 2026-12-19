@@ -33,7 +33,6 @@ const html = `<!DOCTYPE html>
   .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; font-size: 14px; font-weight: bold; color: #1d4ed8; }
   .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
   .input-pill { width: 100%; padding: 13px 16px; border: 1.5px solid #cbd5e1; border-radius: 25px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: bold; }
-  .input-pill:focus { border-color: #1d4ed8; background: #fff; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
   .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 12px 10px; }
   .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 9px; }
@@ -41,8 +40,8 @@ const html = `<!DOCTYPE html>
   .btn-search-clear { padding: 14px; border: none; border-radius: 25px; background: #e11d48; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
   .gov-section-title { text-align: center; font-size: 14px; font-weight: bold; color: #1e293b; margin: 18px 0 12px; }
   .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 13px 6px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.15s; }
-  .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; transform: scale(1.03); }
+  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 13px 6px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; }
   .gov-btn.span-full { grid-column: 1 / -1; }
   #screen2, #screen3 { display: none; }
   .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 14px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
@@ -60,17 +59,16 @@ const html = `<!DOCTYPE html>
   .det-summary small { display: block; color: #64748b; font-size: 11px; margin-bottom: 2px; }
   .det-summary strong { color: #0b132b; }
   .table-hint { font-size: 13px; color: #0052d4; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; background: #fff; border-radius: 16px; box-shadow: 0 5px 16px rgba(15, 23, 42, 0.1); border: 2px solid #38bdf8; }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 16px; border: 2px solid #38bdf8; }
   table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 15px; text-align: right; }
-  table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 14px 12px; white-space: nowrap; font-size: 15px; font-weight: bold; }
-  table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; color: #0f172a; font-weight: bold; }
+  table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 14px 12px; white-space: nowrap; }
+  table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: bold; }
   table.fam-table tr:nth-child(even) td { background: #eff6ff; }
   table.fam-table tr.active-row td { background: #fef3c7 !important; }
-  .btn-tbl-view { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; padding: 7px 15px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .st-ok { color: #059669; }
-  .st-no { color: #e11d48; }
+  .btn-tbl-view { background: #059669; color: #fff; border: none; padding: 7px 15px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+  .st-ok { color: #059669; } .st-no { color: #e11d48; }
   .footer-badge { text-align: center; margin-top: 22px; }
-  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #0b132b; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -85,86 +83,33 @@ const html = `<!DOCTYPE html>
     <div class="lock-msg" id="lockMsg"></div>
   </div>
 </div>
-
-<div class="ticker-wrap">
-  <div class="ticker-line">
-    <span class="ticker-badge" id="tickerLogo">C12</span>
-    <span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span>
-  </div>
-</div>
-
+<div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="tickerLogo">C12</span><span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span></div></div>
 <header>
-  <div class="brand-right">
-    <div class="logo-box" id="appLogo">C12</div>
-    <h1 class="header-title" id="appTitle">علوشي</h1>
-    <span class="header-badge" id="modeBadge">أوفلاين (شامل)</span>
-  </div>
-  <div class="header-btns">
-    <a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a>
-    <button class="btn-top-lock" onclick="lockNow()">خروج</button>
-  </div>
+  <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">أونلاين (سحابي)</span></div>
+  <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a><button class="btn-top-lock" onclick="lockNow()">خروج</button></div>
 </header>
-
 <div class="container">
   <div id="screen1">
     <div class="search-card">
-      <div class="scope-bar">
-        <span id="govScopeLabel">بحث عام في كافة المحافظات</span>
-        <button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button>
-      </div>
+      <div class="scope-bar"><span id="govScopeLabel">بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
       <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
       <input type="number" class="input-pill" id="voterId" placeholder="رقم الناخب">
-      <div class="row-2">
-        <input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة">
-        <input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين">
-      </div>
+      <div class="row-2"><input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة"><input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين"></div>
       <datalist id="vrcList"></datalist>
-      <div class="action-row">
-        <button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button>
-        <button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button>
-      </div>
+      <div class="action-row"><button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button><button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button></div>
     </div>
     <div class="gov-section-title">يرجى اختيار المحافظة أو البحث العام مباشرة</div>
     <div class="gov-grid" id="govGrid"></div>
   </div>
-
   <div id="screen2">
-    <div class="top-nav-bar">
-      <button class="btn-new-search" onclick="goScreen(1)">بحث جديد</button>
-      <div class="count-pill">
-        <span id="resCountText">(0) نتيجة</span>
-        <div class="logo-box" style="min-width:34px;height:30px;font-size:11px;border-radius:10px;">C12</div>
-      </div>
-    </div>
+    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(1)">بحث جديد</button><div class="count-pill"><span id="resCountText">(0) نتيجة</span><div class="logo-box" style="min-width:34px;height:30px;font-size:11px;border-radius:10px;">C12</div></div></div>
     <div id="resultsList"></div>
   </div>
-
   <div id="screen3">
-    <div class="top-nav-bar">
-      <button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button>
-      <strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong>
-    </div>
+    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button><strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong></div>
     <div id="detSummaryBox"></div>
-    <div class="table-hint">
-      <span>جدول أفراد العائلة بالكامل</span>
-      <span>اسحب الجدول يميناً ويساراً ⇄</span>
-    </div>
-    <div class="table-scroll-wrap">
-      <table class="fam-table">
-        <thead>
-          <tr>
-            <th>عرض</th>
-            <th>ت</th>
-            <th>الاسم الكامل</th>
-            <th>المواليد</th>
-            <th>رقم الناخب</th>
-            <th>مركز التموين</th>
-            <th>حالة البطاقة</th>
-          </tr>
-        </thead>
-        <tbody id="famTableBody"></tbody>
-      </table>
-    </div>
+    <div class="table-hint"><span>جدول أفراد العائلة بالكامل</span><span>اسحب الجدول يميناً ويساراً ⇄</span></div>
+    <div class="table-scroll-wrap"><table class="fam-table"><thead><tr><th>عرض</th><th>ت</th><th>الاسم الكامل</th><th>المواليد</th><th>رقم الناخب</th><th>مركز التموين</th><th>حالة البطاقة</th></tr></thead><tbody id="famTableBody"></tbody></table></div>
   </div>
   <div class="footer-badge"><span>CODE 12</span></div>
 </div>
@@ -172,7 +117,7 @@ const html = `<!DOCTYPE html>
 const SERVER = "https://workers.dev";
 let DEV_ID = localStorage.getItem("devId") || ("DEV-" + Math.random().toString(36).substring(2,12));
 localStorage.setItem("devId", DEV_ID);
-let DEV_NAME = "Android Device";
+let DEV_NAME = "Web/Android";
 let SELECTED_GOV = "";
 window.famMembersList = [];
 
@@ -201,7 +146,7 @@ function renderGovGrid() {
 function selectGov(id, label, btnEl) {
   SELECTED_GOV = id;
   document.getElementById("govScopeLabel").textContent = label;
-  document.getElementById("modeBadge").textContent = id ? label : "أوفلاين (شامل)";
+  document.getElementById("modeBadge").textContent = id ? label : "أونلاين (سحابي)";
   document.getElementById("clearGovBtn").style.display = id ? "inline-block" : "none";
   document.querySelectorAll(".gov-btn").forEach(function(b) { b.classList.remove("active"); });
   if (btnEl) btnEl.classList.add("active");
@@ -228,14 +173,8 @@ function lockNow() {
 }
 
 function getDeviceInfo() {
-  if (window.AndroidBridge && window.AndroidBridge.getDeviceInfo) {
-    const info = JSON.parse(window.AndroidBridge.getDeviceInfo());
-    DEV_ID = info.id || DEV_ID;
-    DEV_NAME = info.name || DEV_NAME;
-  } else {
-    const m = navigator.userAgent.match(/\(([^)]+)\)/);
-    DEV_NAME = m ? m[1] : navigator.platform;
-  }
+  const m = navigator.userAgent.match(/\(([^)]+)\)/);
+  DEV_NAME = m ? m[1] : navigator.platform;
   document.getElementById("devPreview").textContent = "الجهاز: " + DEV_NAME;
 }
 
@@ -246,76 +185,61 @@ function applyRemoteBranding(res) {
     document.getElementById("lockContactBtn").href = res.contactUrl;
     document.getElementById("mainContactBtn").href = res.contactUrl;
   }
-  const logoTxt = res.logoText || res.logo || "";
-  if (logoTxt) {
-    document.getElementById("appLogo").textContent = logoTxt;
-    document.getElementById("lockLogo").textContent = logoTxt;
-    document.getElementById("tickerLogo").textContent = logoTxt;
+  if (res.logoText) {
+    document.getElementById("appLogo").textContent = res.logoText;
+    document.getElementById("lockLogo").textContent = res.logoText;
+    document.getElementById("tickerLogo").textContent = res.logoText;
   }
 }
 
-async function verifyWithServer(code, action) {
+async function verifyWithServer(code) {
   try {
     const r = await fetch(SERVER + "/api/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME, app: "voter", action: action || "online" })
+      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME })
     });
     return await r.json();
   } catch (e) {
-    if (localStorage.getItem("verifiedCode") === code && action === "online") return { ok: true, offline: true };
-    return { ok: false, msg: "يرجى الاتصال بالإنترنت للتحقق من التفعيل" };
+    return { ok: false, msg: "خطأ في الاتصال بالسيرفر" };
   }
 }
+
 async function activateApp() {
   const code = document.getElementById("actCode").value.trim();
   if (!code) return;
   document.getElementById("lockMsg").textContent = "جاري التحقق...";
-  const res = await verifyWithServer(code, "online");
+  const res = await verifyWithServer(code);
   if (res.ok) {
     localStorage.setItem("verifiedCode", code);
     applyRemoteBranding(res);
     document.getElementById("lockScreen").style.display = "none";
-    startHeartbeat(code);
     initDB();
   } else {
     document.getElementById("lockMsg").textContent = res.msg;
   }
 }
 
-function startHeartbeat(code) {
-  if (window.hbTimer) clearInterval(window.hbTimer);
-  window.hbTimer = setInterval(async function() {
-    const saved = localStorage.getItem("verifiedCode");
-    if (!saved) return;
-    const res = await verifyWithServer(saved, "online");
-    if (!res.ok && !res.offline) {
-      document.getElementById("lockScreen").style.display = "flex";
-      document.getElementById("lockMsg").textContent = res.msg;
-    } else if (res.ok) {
-      document.getElementById("lockScreen").style.display = "none";
-      applyRemoteBranding(res);
-    }
-  }, 10000);
-}
-
 async function dbQuery(sql, params) {
   if (window.AndroidBridge) return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
-  return [];
+  const r = await fetch(SERVER + "/api/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sql: sql, params: params || [] })
+  });
+  return await r.json();
 }
-
 async function initDB() {
-  setTimeout(async function() {
-    try {
-      const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
-      const dl = document.getElementById("vrcList");
-      vrcs.forEach(function(v) {
-        const opt = document.createElement("option");
-        opt.value = v.VRC_ID + " - " + v.VRC_NAME_AR;
-        dl.appendChild(opt);
-      });
-    } catch (e) {}
-  }, 300);
+  try {
+    const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
+    const dl = document.getElementById("vrcList");
+    dl.innerHTML = "";
+    vrcs.forEach(function(v) {
+      const opt = document.createElement("option");
+      opt.value = v.VRC_ID + " - " + v.VRC_NAME_AR;
+      dl.appendChild(opt);
+    });
+  } catch (e) {}
 }
 
 async function searchNow() {
@@ -363,16 +287,15 @@ async function searchNow() {
   });
   goScreen(2);
 }
+
 function showMemberSummary(r) {
   document.getElementById("detPersonTitle").textContent = (r.PER_FIRST||"") + " " + (r.PER_FATHER||"") + " " + (r.PER_GRAND||"");
   const area = [r.GovName, r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" - ") || "غير محدد";
   const exactAddr = r.PC_ADDRESS || r.VRC_ADDRESS || "غير متوفر";
-
   const box = document.getElementById("detSummaryBox");
   box.innerHTML = "";
   const wrap = document.createElement("div");
   wrap.className = "det-summary";
-
   const fields = [
     { label: "المحافظة / القضاء / المحلة", val: area, full: true },
     { label: "مركز التسجيل / التموين", val: (r.VRC_NAME_AR||"-") + " (" + (r.VRC_ID||"-") + ")", full: false },
@@ -381,16 +304,10 @@ function showMemberSummary(r) {
     { label: "المحطة والتسلسل", val: "محطة " + (r.PSNO||"-") + " / تسلسل " + (r.VoterSEQ||"-"), full: false },
     { label: "حالة البطاقة", val: (r.VoterCard_Status||"-"), full: false }
   ];
-
   fields.forEach(function(f) {
     const d = document.createElement("div");
     if (f.full) d.className = "full";
-    const s = document.createElement("small");
-    s.textContent = f.label;
-    const st = document.createElement("strong");
-    st.textContent = f.val;
-    d.appendChild(s);
-    d.appendChild(st);
+    d.innerHTML = "<small>" + f.label + "</small><strong>" + f.val + "</strong>";
     wrap.appendChild(d);
   });
   box.appendChild(wrap);
@@ -400,59 +317,23 @@ function selectFamilyMember(mIdx) {
   const m = window.famMembersList[mIdx];
   if (!m) return;
   showMemberSummary(m);
-  document.querySelectorAll("#famTableBody tr").forEach(function(tr, i) {
-    tr.classList.toggle("active-row", i === mIdx);
-  });
-  window.scrollTo(0, 0);
+  document.querySelectorAll("#famTableBody tr").forEach(function(tr, i) { tr.classList.toggle("active-row", i === mIdx); });
 }
 
 async function openFamilyTable(idx) {
   const r = window.lastRows[idx];
   goScreen(3);
   showMemberSummary(r);
-
   const tbody = document.getElementById("famTableBody");
-  tbody.innerHTML = "";
-  const loadTr = document.createElement("tr");
-  const loadTd = document.createElement("td");
-  loadTd.colSpan = 7;
-  loadTd.style.textAlign = "center";
-  loadTd.textContent = "جاري جلب أفراد العائلة...";
-  loadTr.appendChild(loadTd);
-  tbody.appendChild(loadTr);
-
+  tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري الجلب...</td></tr>";
   const members = await dbQuery("SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE p.PER_FAMNO = ? AND p.VRC_ID = ? ORDER BY p.PER_DOB ASC", [r.PER_FAMNO, r.VRC_ID]);
-
   window.famMembersList = members;
   tbody.innerHTML = "";
   members.forEach(function(m, i) {
     const tr = document.createElement("tr");
     if (m.PER_ID === r.PER_ID) tr.className = "active-row";
-
-    const tdBtn = document.createElement("td");
-    const btn = document.createElement("button");
-    btn.className = "btn-tbl-view";
-    btn.textContent = "عرض";
-    btn.onclick = function() { selectFamilyMember(i); };
-    tdBtn.appendChild(btn);
-    tr.appendChild(tdBtn);
-
     const st = m.Rigestered_Case || "-";
-    const vals = [
-      String(i + 1),
-      (m.PER_FIRST||"") + " " + (m.PER_FATHER||"") + " " + (m.PER_GRAND||""),
-      m.PER_DOB || "-",
-      m.PER_ID || "-",
-      m.VRC_NAME_AR || "-",
-      st
-    ];
-
-    vals.forEach(function(val, cIdx) {
-      const td = document.createElement("td");
-      td.textContent = val;
-      if (cIdx === 5) td.className = st.includes("غير") ? "st-no" : "st-ok";
-      tr.appendChild(td);
-    });
+    tr.innerHTML = "<td><button class='btn-tbl-view' onclick='selectFamilyMember(" + i + ")'>عرض</button></td><td>" + (i+1) + "</td><td>" + (m.PER_FIRST||"") + " " + (m.PER_FATHER||"") + " " + (m.PER_GRAND||"") + "</td><td>" + (m.PER_DOB||"-") + "</td><td>" + (m.PER_ID||"-") + "</td><td>" + (m.VRC_NAME_AR||"-") + "</td><td class='" + (st.includes("غير")?"st-no":"st-ok") + "'>" + st + "</td>";
     tbody.appendChild(tr);
   });
 }
@@ -461,19 +342,99 @@ window.onload = async function() {
   renderGovGrid();
   getDeviceInfo();
   const saved = localStorage.getItem("verifiedCode");
-  if (saved) {
-    document.getElementById("actCode").value = saved;
-    await activateApp();
-  }
+  if (saved) { document.getElementById("actCode").value = saved; await activateApp(); }
 };
 </script>
 </body>
 </html>`;
+const adminHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم - CODE 12</title>
+<style>
+body{font-family:Tahoma;background:#0b132b;color:#fff;padding:15px;max-width:600px;margin:auto}
+.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:1px solid #38bdf8}
+input,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:none;font-size:15px}
+button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}
+.btn-del{background:#e11d48;width:auto;padding:5px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{border-bottom:1px solid #334155;padding:8px;text-align:right}
+</style></head>
+<body>
+<h2>لوحة تحكم علوشي (C12)</h2>
+<div class="card">
+  <h3>إعدادات التطبيق</h3>
+  <input id="t" placeholder="عنوان التطبيق (علوشي)">
+  <input id="a" placeholder="نص الشريط المتحرك">
+  <input id="c" placeholder="رابط التواصل (تليجرام)">
+  <input id="l" placeholder="نص الشعار (C12)">
+  <button onclick="saveSet()">حفظ الإعدادات</button>
+</div>
+<div class="card">
+  <h3>توليد كود تفعيل جديد</h3>
+  <input id="nc" placeholder="اكتب كود جديد (مثلاً: ALI2026)">
+  <button onclick="addCode()">إضافة الكود</button>
+  <table><thead><tr><th>الكود</th><th>الجهاز</th><th>إجراء</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<script>
+async function load(){
+  const r = await fetch('/api/admin/data').then(x=>x.json());
+  document.getElementById('t').value = r.set.title||'';
+  document.getElementById('a').value = r.set.adText||'';
+  document.getElementById('c').value = r.set.contactUrl||'';
+  document.getElementById('l').value = r.set.logoText||'';
+  document.getElementById('tb').innerHTML = r.codes.map(x=>'<tr><td>'+x.code+'</td><td>'+(x.deviceName||'غير مفعل')+'</td><td><button class="btn-del" onclick="delCode(\\''+x.code+'\\')">حذف</button></td></tr>').join('');
+}
+async function saveSet(){
+  await fetch('/api/admin/settings',{method:'POST',body:JSON.stringify({title:t.value,adText:a.value,contactUrl:c.value,logoText:l.value})});
+  alert('تم الحفظ');
+}
+async function addCode(){
+  if(!nc.value) return;
+  await fetch('/api/admin/code',{method:'POST',body:JSON.stringify({action:'add',code:nc.value})});
+  nc.value=''; load();
+}
+async function delCode(c){
+  await fetch('/api/admin/code',{method:'POST',body:JSON.stringify({action:'del',code:c})});
+  load();
+}
+load();
+</script></body></html>`;
 
 export default {
-  async fetch() {
-    return new Response(html, {
-      headers: { "Content-Type": "text/html; charset=utf-8" }
-    });
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/admin") return new Response(adminHtml, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/api/verify" && request.method === "POST") {
+      const b = await request.json();
+      const row = await env.DB.prepare("SELECT * FROM codes WHERE code = ?").bind(b.code).first();
+      if (!row || row.status !== "active") return Response.json({ ok: false, msg: "كود التفعيل غير صحيح أو محظور" });
+      if (row.deviceId && row.deviceId !== b.deviceId) return Response.json({ ok: false, msg: "الكود مستخدم على جهاز آخر" });
+      if (!row.deviceId) await env.DB.prepare("UPDATE codes SET deviceId = ?, deviceName = ? WHERE code = ?").bind(b.deviceId, b.deviceName, b.code).run();
+      const set = await env.DB.prepare("SELECT * FROM settings WHERE id = 1").first();
+      return Response.json({ ok: true, ...set });
+    }
+    if (url.pathname === "/api/query" && request.method === "POST") {
+      const b = await request.json();
+      if (!b.sql.trim().toUpperCase().startsWith("SELECT")) return Response.json([]);
+      const res = await env.DB.prepare(b.sql).bind(...(b.params || [])).all();
+      return Response.json(res.results || []);
+    }
+    if (url.pathname === "/api/admin/data") {
+      const set = await env.DB.prepare("SELECT * FROM settings WHERE id = 1").first();
+      const codes = await env.DB.prepare("SELECT * FROM codes").all();
+      return Response.json({ set: set || {}, codes: codes.results || [] });
+    }
+    if (url.pathname === "/api/admin/settings" && request.method === "POST") {
+      const b = await request.json();
+      await env.DB.prepare("UPDATE settings SET title=?, adText=?, contactUrl=?, logoText=? WHERE id=1").bind(b.title, b.adText, b.contactUrl, b.logoText).run();
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/api/admin/code" && request.method === "POST") {
+      const b = await request.json();
+      if (b.action === "add") await env.DB.prepare("INSERT OR IGNORE INTO codes (code, status) VALUES (?, 'active')").bind(b.code).run();
+      if (b.action === "del") await env.DB.prepare("DELETE FROM codes WHERE code = ?").bind(b.code).run();
+      return Response.json({ ok: true });
+    }
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
 };
