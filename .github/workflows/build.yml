@@ -21,12 +21,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Prepare Offline Database (ok.db)
+      - name: Prepare Offline Database (ok.db.xz)
         run: |
           mkdir -p app/src/main/assets/www
           cp -r www/* app/src/main/assets/www/
           gh release download v1.0 -p "ok.db.xz" -D app/src/main/assets/
-          xz -d app/src/main/assets/ok.db.xz
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -44,7 +43,7 @@ jobs:
               f.write('buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects { repositories { google(); mavenCentral() } }\n')
 
           with open("app/build.gradle", "w", encoding="utf-8") as f:
-              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  androidResources { noCompress "db" }\n}\n')
+              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  androidResources { noCompress "xz", "db" }\n}\ndependencies {\n  implementation "org.tukaani:xz:1.9"\n}\n')
 
           ns = "http://schemas.android" + ".com/apk/res/android"
           manifest_lines = [
@@ -77,6 +76,7 @@ jobs:
               'import android.webkit.WebViewClient;',
               'import org.json.JSONArray;',
               'import org.json.JSONObject;',
+              'import org.tukaani.xz.XZInputStream;',
               'import java.io.File;',
               'import java.io.FileOutputStream;',
               'import java.io.InputStream;',
@@ -102,7 +102,7 @@ jobs:
               '    File dbFile = getDatabasePath("ok.db");',
               '    if (dbFile.exists() && dbFile.length() > 1000000) return;',
               '    dbFile.getParentFile().mkdirs();',
-              '    try (InputStream is = getAssets().open("ok.db"); FileOutputStream os = new FileOutputStream(dbFile)) {',
+              '    try (InputStream raw = getAssets().open("ok.db.xz"); XZInputStream is = new XZInputStream(raw); FileOutputStream os = new FileOutputStream(dbFile)) {',
               '      byte[] buf = new byte[65536];',
               '      int len;',
               '      while ((len = is.read(buf)) > 0) os.write(buf, 0, len);',
