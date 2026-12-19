@@ -114,7 +114,7 @@ const html = `<!DOCTYPE html>
   <div class="footer-badge"><span>CODE 12</span></div>
 </div>
 <script>
-const SERVER = "https://workers.dev";
+const SERVER = "";
 let DEV_ID = localStorage.getItem("devId") || ("DEV-" + Math.random().toString(36).substring(2,12));
 localStorage.setItem("devId", DEV_ID);
 let DEV_NAME = "Web/Android";
