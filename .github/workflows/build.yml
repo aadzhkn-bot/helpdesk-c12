@@ -33,10 +33,54 @@ jobs:
       - name: Write Java Bridge & Build APK
         run: |
           python3 - << 'PYEOF'
-          import os
+          import os, zlib, struct
 
           os.makedirs("app/src/main/java/com/code12/helpdesk", exist_ok=True)
+          os.makedirs("app/src/main/res/mipmap-xxxhdpi", exist_ok=True)
 
+          W, H = 256, 256
+          bg_outer = (11, 19, 43, 255)
+          cyan = (56, 189, 248, 255)
+          trans = (0, 0, 0, 0)
+
+          glyphs = {
+              'C': ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+              '1': ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+              '2': ["01110", "10001", "00001", "00110", "01000", "10000", "11111"]
+          }
+
+          def is_text(x, y):
+              scale = 10
+              start_x, start_y = 43, 93
+              if not (start_y <= y < start_y + 7 * scale): return False
+              gy = (y - start_y) // scale
+              for idx, ch in enumerate("C12"):
+                  cx = start_x + idx * (6 * scale)
+                  if cx <= x < cx + 5 * scale:
+                      gx = (x - cx) // scale
+                      return glyphs[ch][gy][gx] == '1'
+              return False
+
+          raw_rows = bytearray()
+          for y in range(H):
+              raw_rows.append(0)
+              for x in range(W):
+                  dx = max(12 - x, 0, x - (W - 13))
+                  dy = max(12 - y, 0, y - (H - 13))
+                  dist = (dx*dx + dy*dy) ** 0.5
+                  if dist > 42: px = trans
+                  elif dist > 30: px = cyan
+                  elif is_text(x, y): px = cyan
+                  else: px = bg_outer
+                  raw_rows.extend(px)
+
+          def png_chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+
+          ihdr = struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0)
+          png_bytes = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", zlib.compress(bytes(raw_rows), 9)) + png_chunk(b"IEND", b"")
+          with open("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "wb") as f:
+              f.write(png_bytes)
           with open("gradle.properties", "w", encoding="utf-8") as f:
               f.write("org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\n")
 
@@ -54,7 +98,7 @@ jobs:
               '<?xml version="1.0" encoding="utf-8"?>',
               f'<manifest xmlns:android="{ns}">',
               '  <uses-permission android:name="android.permission.INTERNET" />',
-              '  <application android:label="علوشي - الناخب C12" android:usesCleartextTraffic="true" android:largeHeap="true" android:theme="@android:style/Theme.NoTitleBar">',
+              '  <application android:label="علوشي - الناخب C12" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:largeHeap="true" android:theme="@android:style/Theme.NoTitleBar">',
               '    <activity android:name=".MainActivity" android:exported="true">',
               '      <intent-filter>',
               '        <action android:name="android.intent.action.MAIN" />',
@@ -132,7 +176,7 @@ jobs:
               '        String[] cols = c.getColumnNames();',
               '        while (c.moveToNext()) {',
               '          JSONObject obj = new JSONObject();',
-              '          for (int i = 0; i < cols.length; i++) obj.put(cols[i], c.getString(i));',
+              '          for (int i = 0; i < cols.length(); i++) obj.put(cols[i], c.getString(i));',
               '          arr.put(obj);',
               '        }',
               '        c.close();',
