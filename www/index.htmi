@@ -7,6 +7,12 @@
 <style>
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
   body { margin: 0; background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 35%, #eef2ff 100%); color: #0f172a; padding-bottom: 35px; min-height: 100vh; }
+  .lock-overlay { position: fixed; inset: 0; background: rgba(11, 19, 43, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .lock-box { background: #1c2541; border: 2px solid #38bdf8; border-radius: 24px; padding: 24px 18px; max-width: 380px; width: 100%; text-align: center; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .lock-logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; background: #0b132b; border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #38bdf8; }
+  .lock-input { width: 100%; padding: 14px; border-radius: 16px; border: 2px solid #38bdf8; background: #0b132b; color: #fff; font-size: 16px; font-weight: bold; text-align: center; margin: 12px 0; outline: none; }
+  .btn-unlock { width: 100%; padding: 14px; border: none; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn-lock-support { display: block; width: 100%; margin-top: 12px; padding: 11px; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
   .ticker-wrap { background: #0b132b; padding: 8px 0; overflow: hidden; white-space: nowrap; border-bottom: 3px solid #f59e0b; }
   .ticker-line { display: inline-flex; align-items: center; gap: 8px; padding-right: 100%; animation: scrollLeftToRight 16s linear infinite; font-size: 13px; font-weight: bold; color: #fff; }
   .ticker-badge { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 900; border: 1px solid #fde047; }
@@ -81,10 +87,31 @@
 </style>
 </head>
 <body>
-<div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="tickerLogo">C12</span><span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span></div></div>
+<div class="lock-overlay" id="activationLockScreen">
+  <div class="lock-box">
+    <div class="lock-logo" id="lockLogoBadge">C12</div>
+    <h2 style="margin:0 0 6px;color:#38bdf8;font-size:20px;">تفعيل تطبيق الناخب</h2>
+    <p style="margin:0;color:#cbd5e1;font-size:13px;">أدخل كود التفعيل المخصص لجهازك</p>
+    <input type="text" class="lock-input" id="activationCodeInput" placeholder="أدخل كود التفعيل هنا...">
+    <div id="activationErrorMsg" style="color:#fb7185;font-size:13px;font-weight:bold;min-height:20px;margin-bottom:8px;"></div>
+    <button class="btn-unlock" onclick="verifyActivationCode()">🔓 تفعيل الدخول</button>
+    <a class="btn-lock-support" id="lockSupportBtn" href="https://t.me" target="_blank">💬 تواصل مع الإدارة</a>
+    <div id="lockContactCaption" style="margin-top:8px;color:#fbbf24;font-size:13px;font-weight:bold;">@CODE12</div>
+  </div>
+</div>
+
+<div class="lock-overlay" id="appSuspendedScreen" style="display:none;">
+  <div class="lock-box" style="border-color:#ef4444;">
+    <h2 style="margin:0 0 10px;color:#f87171;font-size:20px;">⛔ تم إيقاف التطبيق من قبل المطور</h2>
+    <p style="margin:0 0 14px;color:#cbd5e1;font-size:13.5px;">يرجى التواصل مع الإدارة لإعادة التنشيط</p>
+    <a class="btn-lock-support" id="suspendSupportBtn" href="https://t.me" target="_blank">💬 تواصل مع المطور</a>
+  </div>
+</div>
+
+<div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="marqueeLogoBadge">C12</span><span id="marqueeTextContent">تم تصميم التطبيق بواسطة CODE 12</span></div></div>
 <header>
-  <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">• أوفلاين (شامل)</span></div>
-  <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">💬 تواصل</a><button class="btn-top-lock" onclick="resetAllFields(); goScreen(1);">🚪 خروج</button></div>
+  <div class="brand-right"><div class="logo-box" id="appLogoBadge">C12</div><h1 class="header-title" id="appMainTitle">علوشي</h1><span class="header-badge" id="modeBadge">• أوفلاين (شامل)</span></div>
+  <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">💬 تواصل</a><button class="btn-top-lock" onclick="lockAndExit()">🚪 خروج</button></div>
 </header>
 <div class="challenge-bar"><span>🏆 تحدي البحث السريع (19 محافظة)</span><span class="search-counter-pill" id="searchCounter">عمليات البحث: 0</span></div>
 <div class="container">
@@ -110,14 +137,15 @@
     <div class="table-hint"><span>جدول أفراد العائلة (عربي كامل)</span><span>اسحب الجدول يميناً ويساراً ⇄</span></div>
     <div class="table-scroll-wrap"><table class="fam-table"><thead id="famTableHead"></thead><tbody id="famTableBody"></tbody></table></div>
   </div>
-  <div class="footer-badge"><span>CODE 12</span></div>
+  <div class="footer-badge"><span id="footerBrandText">CODE 12</span></div>
 </div>
 <script>
-const SERVER = "https://helpdesk-c12.aadzhkn." + "workers.dev";
+const CLOUD_SYNC_URL = atob("aHR0cHM6Ly9hbG9zaHRlLXN5c3RlbS5hYWR6aGtuLndvcmtlcnMuZGV2");
 let SELECTED_GOV = "";
 let SEARCH_COUNT = Number(localStorage.getItem("c12_search_count") || 0);
 window.lastRows = [];
 window.famMembersList = [];
+let appConfig = JSON.parse(localStorage.getItem("app_global_config") || "null") || { isAppRunning: true, codes: [] };
 
 const ORDERED_GOVS = [
   {id: "24", name: "مثنى"}, {id: "25", name: "نجف"}, {id: "13", name: "نينوى"},
@@ -129,6 +157,153 @@ const ORDERED_GOVS = [
   {id: "19", name: "الانبار", full: true}
 ];
 
+function getDeviceId() {
+  if (window.AndroidBridge && window.AndroidBridge.getDeviceId) {
+    const aid = window.AndroidBridge.getDeviceId();
+    if (aid) return "DEV-" + aid.substring(0, 6).toUpperCase();
+  }
+  let id = localStorage.getItem("app_unique_device_id");
+  if (!id) {
+    id = "DEV-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    localStorage.setItem("app_unique_device_id", id);
+  }
+  return id;
+}
+
+async function getRealDeviceInfo() {
+  const id = getDeviceId();
+  let model = (window.AndroidBridge && window.AndroidBridge.getDeviceName) ? window.AndroidBridge.getDeviceName() : "Android Device";
+  return { id: id, name: "🗳️ [الناخب] " + model + " [" + id + "]" };
+}
+
+function formatJokerContact(raw) {
+  const v = (raw || "").trim();
+  if (!v) return "https://t.me";
+  if (v.startsWith("http://") || v.startsWith("https://")) return v;
+  if (v.startsWith("@")) return "https://t.me" + v.substring(1);
+  const digits = v.replace(/[\s\-\(\)]/g, "");
+  if (/^\+?\d{7,15}$/.test(digits)) {
+    let clean = digits.replace(/^\+/, "");
+    if (clean.startsWith("07")) clean = "964" + clean.substring(1);
+    return "https://wa.me" + clean;
+  }
+  return "https://t.me" + v;
+}
+
+function applyGlobalConfig() {
+  if (appConfig.isAppRunning === false) {
+    document.getElementById("activationLockScreen").style.display = "none";
+    document.getElementById("appSuspendedScreen").style.display = "flex";
+    return;
+  }
+  document.getElementById("appSuspendedScreen").style.display = "none";
+  if (appConfig.announcement) document.getElementById("marqueeTextContent").innerText = appConfig.announcement;
+  if (appConfig.contactCaption) document.getElementById("lockContactCaption").innerText = appConfig.contactCaption;
+  if (appConfig.appTitle) document.getElementById("appMainTitle").innerText = appConfig.appTitle;
+  if (appConfig.footerText) document.getElementById("footerBrandText").innerText = appConfig.footerText;
+  const link = formatJokerContact(appConfig.contactLink || appConfig.contactCaption);
+  ["mainContactBtn", "lockSupportBtn", "suspendSupportBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = link;
+  });
+  const logo = appConfig.logoText || "C12";
+  ["appLogoBadge", "lockLogoBadge", "marqueeLogoBadge"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = logo;
+  });
+}
+
+function checkActivationState() {
+  const lock = document.getElementById("activationLockScreen");
+  if (appConfig.isAppRunning === false) { lock.style.display = "none"; return; }
+  const saved = JSON.parse(localStorage.getItem("user_activation_data") || "null");
+  if (!saved || !saved.code || (saved.expiresAt && Date.now() > saved.expiresAt)) {
+    localStorage.removeItem("user_activation_data");
+    lock.style.display = "flex";
+    return;
+  }
+  const myDev = getDeviceId();
+  const found = (appConfig.codes || []).find(c => c.code === saved.code);
+  if (appConfig.codes && appConfig.codes.length > 0) {
+    if (!found || (found.deviceId && found.deviceId !== myDev)) {
+      localStorage.removeItem("user_activation_data");
+      lock.style.display = "flex";
+      return;
+    }
+    if (found.active === false) {
+      lock.style.display = "none";
+      document.getElementById("appSuspendedScreen").style.display = "flex";
+      return;
+    }
+  }
+  lock.style.display = "none";
+}
+
+async function reportDeviceToCloud(codeStr) {
+  try {
+    const dev = await getRealDeviceInfo();
+    let clientIp = "";
+    try {
+      const ipRes = await fetch(atob("aHR0cHM6Ly9hcGkuaXBpZnkub3JnP2Zvcm1hdD1qc29u"));
+      if (ipRes.ok) { const d = await ipRes.json(); clientIp = d.ip || ""; }
+    } catch (e) {}
+    await fetch(CLOUD_SYNC_URL + "/checkin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: codeStr, deviceId: dev.id, deviceName: dev.name, ip: clientIp })
+    });
+  } catch (e) {}
+}
+
+async function verifyActivationCode() {
+  const input = document.getElementById("activationCodeInput").value.trim().toUpperCase();
+  const errEl = document.getElementById("activationErrorMsg");
+  if (!input) { errEl.innerText = "أدخل كود التفعيل أولاً"; return; }
+  errEl.innerText = "جاري التحقق...";
+  try {
+    const res = await fetch(CLOUD_SYNC_URL + "/config?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.config) { appConfig = { ...appConfig, ...data.config }; localStorage.setItem("app_global_config", JSON.stringify(appConfig)); }
+    }
+  } catch (e) {}
+
+  const matched = (appConfig.codes || []).find(c => c.code.toUpperCase() === input);
+  if (!matched) { errEl.innerText = "كود التفعيل غير صحيح"; return; }
+  const myDev = getDeviceId();
+  if (matched.deviceId && matched.deviceId !== myDev) { errEl.innerText = "الكود مستخدم على جهاز آخر"; return; }
+
+  let ms = null;
+  if (matched.type === "daily") ms = 86400000;
+  else if (matched.type === "monthly") ms = 2592000000;
+  else if (matched.type === "yearly") ms = 31536000000;
+
+  localStorage.setItem("user_activation_data", JSON.stringify({ code: matched.code, expiresAt: ms ? (Date.now() + ms) : null }));
+  reportDeviceToCloud(matched.code);
+  errEl.innerText = "";
+  applyGlobalConfig();
+  checkActivationState();
+}
+
+async function syncConfigFromServer() {
+  try {
+    const res = await fetch(CLOUD_SYNC_URL + "/config?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.config) { appConfig = { ...appConfig, ...data.config }; localStorage.setItem("app_global_config", JSON.stringify(appConfig)); }
+    }
+  } catch (e) {}
+  const saved = JSON.parse(localStorage.getItem("user_activation_data") || "null");
+  if (saved && saved.code) reportDeviceToCloud(saved.code);
+  applyGlobalConfig();
+  checkActivationState();
+}
+
+function lockAndExit() {
+  resetAllFields();
+  goScreen(1);
+  if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
+}
 function renderGovGrid() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
@@ -169,7 +344,7 @@ async function dbQuery(sql, params) {
   if (window.AndroidBridge && window.AndroidBridge.query) {
     return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
   }
-  const res = await fetch(SERVER + "/api/query", {
+  const res = await fetch("https://helpdesk-c12.aadzhkn." + "workers.dev/api/query", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ sql: sql, params: params || [] })
@@ -216,40 +391,8 @@ function sharePersonCard(idx) {
   const r = window.lastRows[idx];
   if (!r) return;
   const txt = buildPersonText(r);
-  if (navigator.share) {
-    navigator.share({ title: getFullName(r), text: txt }).catch(function(){});
-  } else {
-    if (navigator.clipboard) navigator.clipboard.writeText(txt);
-    alert("تم نسخ النص للمشاركة:\n\n" + txt);
-  }
-}
-
-function formatJokerContact(raw) {
-  const v = (raw || "").trim();
-  if (!v) return "https://t.me";
-  if (v.startsWith("http://") || v.startsWith("https://")) return v;
-  if (v.startsWith("@")) return "https://t.me" + v.substring(1);
-  const digits = v.replace(/[\s\-\(\)]/g, "");
-  if (/^\+?\d{7,15}$/.test(digits)) {
-    let clean = digits.replace(/^\+/, "");
-    if (clean.startsWith("07")) clean = "964" + clean.substring(1);
-    return "https://wa.me" + clean;
-  }
-  return "https://t.me" + v;
-}
-async function loadRemoteSettings() {
-  try {
-    const r = await fetch(SERVER + "/api/config").then(x => x.json());
-    if (r && r.config) {
-      if (r.config.title) document.getElementById("appTitle").textContent = r.config.title;
-      if (r.config.adText) document.getElementById("adTicker").textContent = r.config.adText;
-      if (r.config.contactUrl) document.getElementById("mainContactBtn").href = formatJokerContact(r.config.contactUrl);
-      if (r.config.logoText) {
-        document.getElementById("appLogo").textContent = r.config.logoText;
-        document.getElementById("tickerLogo").textContent = r.config.logoText;
-      }
-    }
-  } catch (e) {}
+  if (navigator.share) navigator.share({ title: getFullName(r), text: txt }).catch(function(){});
+  else { if (navigator.clipboard) navigator.clipboard.writeText(txt); alert("تم نسخ النص للمشاركة:\n\n" + txt); }
 }
 
 async function initVRCList() {
@@ -265,7 +408,6 @@ async function initVRCList() {
     } catch (e) {}
   }, 300);
 }
-
 async function searchNow() {
   const nameTxt = document.getElementById("fullName").value.trim();
   const voterTxt = document.getElementById("voterId").value.trim();
@@ -345,6 +487,7 @@ async function searchNow() {
     btn.disabled = false;
   }
 }
+
 function showMemberSummary(r) {
   document.getElementById("detPersonTitle").textContent = getFullName(r);
   const box = document.getElementById("detSummaryBox");
@@ -433,8 +576,11 @@ async function openFamilyTable(idx) {
 window.onload = function() {
   document.getElementById("searchCounter").textContent = "عمليات البحث: " + SEARCH_COUNT;
   renderGovGrid();
-  loadRemoteSettings();
+  applyGlobalConfig();
+  checkActivationState();
+  syncConfigFromServer();
   initVRCList();
+  setInterval(syncConfigFromServer, 5000);
 };
 </script>
 </body>
