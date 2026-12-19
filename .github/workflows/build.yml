@@ -25,7 +25,7 @@ jobs:
       - name: Prepare Offline Database (ok.db.xz)
         run: |
           mkdir -p app/src/main/assets/www
-          cp www/index.html app/src/main/assets/www/index.html
+          cp index.html app/src/main/assets/www/index.html
           ls -lh app/src/main/assets/www/index.html
           gh release download v1.0 -p "ok.db.xz" -D app/src/main/assets/
         env:
