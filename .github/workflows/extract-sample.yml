@@ -1,0 +1,61 @@
+name: Extract Real Sample SQL
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and Extract ok.db.xz
+        run: |
+          gh release download v1.0 -p "ok.db.xz"
+          xz -d ok.db.xz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Export 2000 Real Rows to real_sample.sql
+        run: |
+          python3 -c '
+          import sqlite3
+          src = sqlite3.connect("ok.db")
+          dst = sqlite3.connect("sample.db")
+
+          for tbl in ["GovernorateHD", "Comp", "VRC_HD", "PC_HD", "Rigestered_CaseTB", "VoterCard_StatusTB"]:
+              try:
+                  row = src.execute("SELECT sql FROM sqlite_master WHERE type=\"table\" AND name=?", (tbl,)).fetchone()
+                  if row:
+                      dst.execute(row[0])
+                      data = src.execute(f"SELECT * FROM {tbl}").fetchall()
+                      if data:
+                          ph = ",".join(["?"] * len(data[0]))
+                          dst.executemany(f"INSERT INTO {tbl} VALUES ({ph})", data)
+              except Exception as e:
+                  pass
+
+          prow = src.execute("SELECT sql FROM sqlite_master WHERE type=\"table\" AND name=\"PersonHD\"").fetchone()
+          if prow:
+              dst.execute(prow[0])
+              pdata = src.execute("SELECT * FROM PersonHD LIMIT 2000").fetchall()
+              if pdata:
+                  ph = ",".join(["?"] * len(pdata[0]))
+                  dst.executemany(f"INSERT INTO PersonHD VALUES ({ph})", pdata)
+
+          dst.commit()
+          '
+          sqlite3 sample.db .dump > real_sample.sql
+          sed -i '/PRAGMA/d;/BEGIN TRANSACTION/d;/COMMIT/d;/sqlite_sequence/d' real_sample.sql
+          sed -i 's/CREATE TABLE /CREATE TABLE IF NOT EXISTS /g' real_sample.sql
+          sed -i 's/INSERT INTO /INSERT OR REPLACE INTO /g' real_sample.sql
+
+      - name: Save real_sample.sql to Repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add real_sample.sql
+          git commit -m "Add real database sample"
+          git push
