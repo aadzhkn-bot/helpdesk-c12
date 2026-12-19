@@ -137,7 +137,41 @@
     <span class="c12-char gold" data-in-y="150px"  data-out-x="185px" data-out-y="130px"  data-out-r="55deg">2</span>
   </div>
   <div class="c12-sub-tag" id="c12SplashSub">CODE 12 • بوابة الاستعلام الذكي</div>
+
+  <div id="dbExtractBox" style="display:none; width:280px; margin-top:22px; text-align:center;">
+    <div style="color:#fde047; font-size:13px; font-weight:bold; margin-bottom:8px;" id="dbExtractLabel">⏳ جاري تجهيز قاعدة البيانات لأول مرة... 0%</div>
+    <div style="width:100%; height:12px; background:#1e293b; border-radius:20px; overflow:hidden; border:1.5px solid #38bdf8;">
+      <div id="dbExtractBar" style="width:0%; height:100%; background:linear-gradient(90deg, #0284c7, #38bdf8, #fde047); transition:width 0.25s ease;"></div>
+    </div>
+    <div style="color:#94a3b8; font-size:11px; margin-top:6px;">يتم التجهيز لمرة واحدة فقط بعد التثبيت</div>
+  </div>
 </div>
+
+<script>
+window.onDbProgress = function(pct) {
+  const ov = document.getElementById("c12SplashOverlay");
+  const box = document.getElementById("dbExtractBox");
+  const lbl = document.getElementById("dbExtractLabel");
+  const bar = document.getElementById("dbExtractBar");
+  if (!ov || !box) return;
+
+  if (pct < 100) {
+    ov.style.display = "flex";
+    ov.style.opacity = "1";
+    box.style.display = "block";
+    lbl.textContent = "⏳ جاري تجهيز قاعدة البيانات لأول مرة... " + pct + "%";
+    bar.style.width = pct + "%";
+  } else {
+    lbl.textContent = "✅ اكتمل تجهيز القاعدة 100%";
+    bar.style.width = "100%";
+    setTimeout(() => {
+      box.style.display = "none";
+      ov.style.opacity = "0";
+      setTimeout(() => { ov.style.display = "none"; }, 400);
+    }, 500);
+  }
+};
+</script>
 
 <div class="lock-overlay" id="activationLockScreen">
   <div class="lock-box">
@@ -238,6 +272,8 @@ function playSplashEnter() {
         ov.classList.add("ready");
       }, 480);
       setTimeout(() => {
+        const box = document.getElementById("dbExtractBox");
+        if (box && box.style.display === "block") return;
         ov.style.opacity = "0";
         setTimeout(() => { ov.style.display = "none"; }, 420);
       }, 1350);
@@ -414,6 +450,7 @@ async function syncConfigFromServer() {
   applyGlobalConfig();
   checkActivationState();
 }
+</script>
 function renderGovGrid() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
@@ -453,6 +490,9 @@ function goScreen(num) {
 
 async function dbQuery(sql, params) {
   if (window.AndroidBridge && window.AndroidBridge.query) {
+    if (window.AndroidBridge.isDbReady && !window.AndroidBridge.isDbReady()) {
+      throw new Error("قاعدة البيانات قيد التجهيز، يرجى الانتظار حتى يصل العدّاد إلى 100%");
+    }
     return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
   }
   const res = await fetch("https://helpdesk-c12.aadzhkn." + "workers.dev/api/query", {
@@ -484,8 +524,8 @@ function buildPersonText(r) {
     "🆔 رقم الناخب: " + (r.PER_ID || "-"),
     "💳 البطاقة التموينية: " + (r.PER_FAMNO || "-"),
     "🏛️ المحافظة: " + (r.GovName || "-"),
-    "🏫 مركز التسجيل/التموين: " + (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ")",
-    "🗳️ مركز الاقتراع: " + (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ")",
+    "🏫 مركز التسجيل/التموين: " + (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ") - " + (r.VRC_ADDRESS || ""),
+    "🗳️ مركز الاقتراع: " + (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ") - " + (r.PC_ADDRESS || ""),
     "📍 العنوان: " + getExactAddress(r)
   ].join("\n");
 }
@@ -517,7 +557,7 @@ async function initVRCList() {
         dl.appendChild(opt);
       });
     } catch (e) {}
-  }, 300);
+  }, 1500);
 }
 async function searchNow() {
   const nameTxt = document.getElementById("fullName").value.trim();
@@ -592,7 +632,7 @@ async function searchNow() {
     });
     goScreen(2);
   } catch (err) {
-    alert("خطأ: " + err.message);
+    alert(err.message);
   } finally {
     btn.textContent = "🔍 موافق (بحث)";
     btn.disabled = false;
@@ -608,9 +648,9 @@ function showMemberSummary(r) {
   [
     { label: "👤 الاسم الثلاثي الكامل", val: getFullName(r), full: false },
     { label: "📅 المواليد (يوم / شهر / سنة)", val: getFullDOB(r), full: false },
-    { label: "🏫 مركز التسجيل / التموين (الاسم والرقم)", val: (r.VRC_NAME_AR || "-") + " — رقم المركز: " + (r.VRC_ID || "-"), full: true, cls: "highlight-reg" },
-    { label: "🗳️ مركز الاقتراع (الاسم والرقم)", val: (r.PC_NAME || "-") + " — رقم المركز: " + (r.PCNO || "-"), full: true, cls: "highlight-poll" },
-    { label: "📍 العنوان الدقيق", val: getExactAddress(r), full: true, cls: "highlight-addr" },
+    { label: "🏫 مركز التسجيل / التموين (الاسم والرقم والعنوان)", val: (r.VRC_NAME_AR || "-") + " (رقم: " + (r.VRC_ID || "-") + ")" + (r.VRC_ADDRESS ? (" — " + r.VRC_ADDRESS) : ""), full: true, cls: "highlight-reg" },
+    { label: "🗳️ مركز الاقتراع (الاسم والرقم والعنوان)", val: (r.PC_NAME || "-") + " (رقم: " + (r.PCNO || "-") + ")" + (r.PC_ADDRESS ? (" — " + r.PC_ADDRESS) : ""), full: true, cls: "highlight-poll" },
+    { label: "📍 العنوان السكني الدقيق", val: getExactAddress(r), full: true, cls: "highlight-addr" },
     { label: "💳 رقم البطاقة التموينية", val: r.PER_FAMNO || "-" },
     { label: "🆔 رقم الناخب", val: r.PER_ID || "-" },
     { label: "🔢 المحطة والتسلسل", val: "محطة " + (r.PSNO || "-") + " / تسلسل " + (r.VoterSEQ || "-") },
@@ -656,11 +696,13 @@ async function openFamilyTable(idx) {
     {title:"الناحية", fn:m=>m.VRC_SUBDISTRICT_Name||"-"},
     {title:"اسم مركز التسجيل", fn:m=>m.VRC_NAME_AR||"-"},
     {title:"رقم مركز التسجيل", fn:m=>m.VRC_ID||"-"},
+    {title:"عنوان مركز التسجيل", fn:m=>m.VRC_ADDRESS||"-"},
     {title:"اسم مركز الاقتراع", fn:m=>m.PC_NAME||"-"},
     {title:"رقم مركز الاقتراع", fn:m=>m.PCNO||"-"},
+    {title:"عنوان مركز الاقتراع", fn:m=>m.PC_ADDRESS||"-"},
     {title:"رقم المحطة", fn:m=>m.PSNO||"-"},
     {title:"التسلسل", fn:m=>m.VoterSEQ||"-"},
-    {title:"العنوان الدقيق", fn:m=>getExactAddress(m)},
+    {title:"العنوان السكني", fn:m=>getExactAddress(m)},
     {title:"حالة التسجيل", fn:m=>m.Rigestered_Case||"-"},
     {title:"حالة البطاقة", fn:m=>m.VoterCard_Status||"-"}
   ];
