@@ -91,7 +91,7 @@
   <div class="lock-box">
     <div class="lock-logo" id="lockLogoBadge">C12</div>
     <h2 style="margin:0 0 6px;color:#38bdf8;font-size:20px;">تفعيل تطبيق الناخب</h2>
-    <p style="margin:0;color:#cbd5e1;font-size:13px;">أدخل كود التفعيل المخصص لجهازك</p>
+    <p style="margin:0;color:#cbd5e1;font-size:13px;">أدخل كود التفعيل المخصص لتطبيق الناخب</p>
     <input type="text" class="lock-input" id="activationCodeInput" placeholder="أدخل كود التفعيل هنا...">
     <div id="activationErrorMsg" style="color:#fb7185;font-size:13px;font-weight:bold;min-height:20px;margin-bottom:8px;"></div>
     <button class="btn-unlock" onclick="verifyActivationCode()">🔓 تفعيل الدخول</button>
@@ -225,7 +225,7 @@ function checkActivationState() {
   const myDev = getDeviceId();
   const found = (appConfig.codes || []).find(c => c.code === saved.code);
   if (appConfig.codes && appConfig.codes.length > 0) {
-    if (!found || (found.deviceId && found.deviceId !== myDev)) {
+    if (!found || found.targetApp !== "voter" || (found.deviceId && found.deviceId !== myDev)) {
       localStorage.removeItem("user_activation_data");
       lock.style.display = "flex";
       return;
@@ -270,6 +270,7 @@ async function verifyActivationCode() {
 
   const matched = (appConfig.codes || []).find(c => c.code.toUpperCase() === input);
   if (!matched) { errEl.innerText = "كود التفعيل غير صحيح"; return; }
+  if (matched.targetApp !== "voter") { errEl.innerText = "⛔ هذا الكود مخصص للنظام القديم ولا يعمل في تطبيق الناخب"; return; }
   const myDev = getDeviceId();
   if (matched.deviceId && matched.deviceId !== myDev) { errEl.innerText = "الكود مستخدم على جهاز آخر"; return; }
 
@@ -304,6 +305,8 @@ function lockAndExit() {
   goScreen(1);
   if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
 }
+</script>
+<script>
 function renderGovGrid() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
