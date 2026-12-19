@@ -19,12 +19,20 @@ export default {
         const r = await fetch(sqlUrl);
         if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد في المستودع", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
         const text = await r.text();
-        const lines = text.split("\n").map(l => l.trim()).filter(l => l.startsWith("INSERT") || l.startsWith("CREATE"));
-        for (let i = 0; i < lines.length; i += 100) {
-          const chunk = lines.slice(i, i + 100).map(stmt => env.DB.prepare(stmt));
+        const stmts = text.split(";\n").map(s => s.trim()).filter(s => s.startsWith("INSERT") || s.startsWith("CREATE"));
+        
+        // حذف السجلات التجريبية القديمة قبل استيراد بياناتك الحقيقية
+        try {
+          await env.DB.prepare("DELETE FROM PersonHD WHERE PER_ID IN ('10001','10002','10003','100200300','100200301','100200302')").run();
+        } catch (e) {}
+
+        let okCount = 0;
+        for (let i = 0; i < stmts.length; i += 50) {
+          const chunk = stmts.slice(i, i + 50).map(stmt => env.DB.prepare(stmt));
           await env.DB.batch(chunk);
+          okCount += chunk.length;
         }
-        return new Response("تم استيراد (" + lines.length + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response("تم استيراد (" + okCount + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       } catch (e) {
         return new Response("خطأ أثناء الاستيراد: " + e.message, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
