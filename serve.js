@@ -4,63 +4,65 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>علوشي - بوابة الاستعلام</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 30px; }
-  .ticker-wrap { background: #0b132b; padding: 7px 0; overflow: hidden; white-space: nowrap; border-bottom: 2px solid #38bdf8; }
-  .ticker-line { display: inline-flex; align-items: center; gap: 8px; padding-right: 100%; animation: scrollLeftToRight 16s linear infinite; font-size: 13px; font-weight: bold; color: #fff; }
-  .ticker-badge { background: #0284c7; color: #fff; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; border: 1px solid #38bdf8; }
+  * { box-sizing: border-box; font-family: 'Cairo', Tahoma, sans-serif; }
+  body { margin: 0; background: #eef2f6; color: #0f172a; padding-bottom: 35px; }
+  .ticker-wrap { background: linear-gradient(90deg, #090d16, #1e293b); padding: 8px 0; overflow: hidden; white-space: nowrap; border-bottom: 2px solid #38bdf8; }
+  .ticker-line { display: inline-flex; align-items: center; gap: 8px; padding-right: 100%; animation: scrollLeftToRight 16s linear infinite; font-size: 13px; font-weight: 700; color: #f8fafc; }
+  .ticker-badge { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 900; }
   @keyframes scrollLeftToRight { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-  header { background: linear-gradient(135deg, #0052d4 0%, #2563eb 60%, #1d4ed8 100%); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28); }
-  .brand-right { display: flex; align-items: center; gap: 9px; }
-  .logo-box { min-width: 44px; height: 42px; padding: 0 8px; border-radius: 13px; background: #0b132b; border: 2px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #38bdf8; flex-shrink: 0; }
-  .header-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0; }
-  .header-badge { background: rgba(255, 255, 255, 0.22); color: #fde047; padding: 3px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; }
-  .header-btns { display: flex; gap: 6px; }
-  .btn-top-contact { background: #10b981; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-  .btn-top-lock { background: #e11d48; color: #fff; border: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .container { padding: 14px; max-width: 650px; margin: auto; }
-  .lock-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1e3a8a, #0b132b 80%); color: #fff; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .lock-box { background: rgba(15, 23, 42, 0.95); padding: 26px 20px; border-radius: 22px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.55); border: 1.5px solid rgba(56, 189, 248, 0.45); }
-  .lock-logo { min-width: 72px; height: 64px; padding: 0 14px; border-radius: 18px; margin: 0 auto 12px; background: #0b132b; border: 3px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.65); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #38bdf8; }
-  .lock-box h2 { margin: 0 0 6px; color: #fbbf24; font-size: 21px; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 65%, #0284c7 100%); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25); border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+  .brand-right { display: flex; align-items: center; gap: 10px; }
+  .logo-box { min-width: 46px; height: 44px; padding: 0 9px; border-radius: 14px; background: #090d16; border: 2px solid #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.5); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: #fbbf24; flex-shrink: 0; }
+  .header-title { font-size: 20px; font-weight: 900; color: #fff; margin: 0; }
+  .header-badge { background: rgba(255, 255, 255, 0.16); color: #fde047; padding: 3px 10px; border-radius: 14px; font-size: 11px; font-weight: 700; border: 1px solid rgba(253, 224, 71, 0.3); }
+  .header-btns { display: flex; gap: 7px; }
+  .btn-top-contact { background: linear-gradient(135deg, #059669, #10b981); color: #fff; text-decoration: none; padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .btn-top-lock { background: linear-gradient(135deg, #be123c, #e11d48); color: #fff; border: none; padding: 7px 13px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .container { padding: 15px; max-width: 650px; margin: auto; }
+  .lock-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1e3a8a, #090d16 85%); color: #fff; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .lock-box { background: rgba(15, 23, 42, 0.96); padding: 28px 22px; border-radius: 24px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.6); border: 1.5px solid rgba(251, 191, 36, 0.45); }
+  .lock-logo { min-width: 76px; height: 66px; padding: 0 15px; border-radius: 20px; margin: 0 auto 14px; background: #090d16; border: 3px solid #fbbf24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.55); display: inline-flex; align-items: center; justify-content: center; font-size: 25px; font-weight: 900; color: #fbbf24; }
+  .lock-box h2 { margin: 0 0 6px; color: #fbbf24; font-size: 22px; font-weight: 900; }
   .lock-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; }
-  .lock-box input { width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #334155; background: #0b132b; color: #fff; text-align: center; font-size: 17px; font-weight: bold; margin-bottom: 12px; outline: none; }
-  .btn-act { width: 100%; padding: 13px; border-radius: 12px; border: none; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-  .btn-contact-lock { display: inline-block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; background: #059669; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
+  .lock-box input { width: 100%; padding: 13px; border-radius: 14px; border: 2px solid #334155; background: #090d16; color: #fff; text-align: center; font-size: 17px; font-weight: 700; margin-bottom: 12px; outline: none; }
+  .btn-act { width: 100%; padding: 13px; border-radius: 14px; border: none; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+  .btn-contact-lock { display: inline-block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 14px; background: linear-gradient(135deg, #059669, #10b981); color: #fff; text-decoration: none; font-size: 14px; font-weight: 700; }
   .lock-msg { color: #fda4af; font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .search-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
-  .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; font-size: 14px; font-weight: bold; color: #1d4ed8; }
-  .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .input-pill { width: 100%; padding: 13px 16px; border: 1.5px solid #cbd5e1; border-radius: 25px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: bold; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .search-card { background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); border: 1.5px solid #e2e8f0; }
+  .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 900; color: #1d4ed8; background: #eff6ff; padding: 8px 14px; border-radius: 14px; }
+  .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .input-pill { width: 100%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 16px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: 700; transition: 0.2s; }
+  .input-pill:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
   .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 12px 10px; }
   .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 9px; }
-  .btn-search-main { padding: 14px; border: none; border-radius: 25px; background: linear-gradient(135deg, #1d4ed8, #0052d4); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-  .btn-search-clear { padding: 14px; border: none; border-radius: 25px; background: #e11d48; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .gov-section-title { text-align: center; font-size: 14px; font-weight: bold; color: #1e293b; margin: 18px 0 12px; }
+  .btn-search-main { padding: 13px; border: none; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 15px rgba(29, 78, 216, 0.3); }
+  .btn-search-clear { padding: 13px; border: none; border-radius: 16px; background: linear-gradient(135deg, #be123c, #e11d48); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .gov-section-title { text-align: center; font-size: 14px; font-weight: 900; color: #1e293b; margin: 18px 0 12px; }
   .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 13px 6px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; }
+  .gov-btn { background: linear-gradient(135deg, #1e40af, #2563eb); color: #fff; border: none; padding: 12px 6px; border-radius: 16px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(30, 64, 175, 0.2); transition: 0.15s; }
+  .gov-btn.active { background: linear-gradient(135deg, #090d16, #1e293b); color: #fbbf24; border: 2px solid #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); transform: scale(1.03); }
   .gov-btn.span-full { grid-column: 1 / -1; }
   #screen2, #screen3 { display: none; }
-  .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 14px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
-  .btn-new-search { background: #e11d48; color: #fff; border: none; padding: 9px 16px; border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
-  .count-pill { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; color: #0b132b; }
-  .res-card { background: linear-gradient(145deg, #ffffff, #f0f9ff); border-radius: 22px; padding: 16px; margin-bottom: 15px; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14); border: 1.5px solid #bae6fd; border-right: 6px solid #0284c7; }
+  .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 15px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .btn-new-search { background: linear-gradient(135deg, #be123c, #e11d48); color: #fff; border: none; padding: 8px 16px; border-radius: 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .count-pill { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14px; color: #0f172a; }
+  .res-card { background: linear-gradient(145deg, #ffffff, #f0f9ff); border-radius: 22px; padding: 16px; margin-bottom: 15px; box-shadow: 0 8px 22px rgba(2, 132, 199, 0.14); border: 1.5px solid #bae6fd; border-right: 6px solid #0284c7; }
   .res-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px dashed #cbd5e1; }
   .res-fullname { font-size: 18px; font-weight: 900; color: #0c4a6e; }
-  .gov-pill { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; padding: 5px 14px; border-radius: 16px; font-size: 12px; font-weight: bold; box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3); }
+  .gov-pill { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; padding: 4px 14px; border-radius: 16px; font-size: 12px; font-weight: 700; }
   .res-info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 13px; margin-bottom: 13px; }
-  .res-info-box > div { background: #fff; padding: 9px 11px; border-radius: 12px; border: 1px solid #e0f2fe; color: #334155; }
+  .res-info-box > div { padding: 9px 11px; border-radius: 12px; color: #1e293b; }
   .res-info-box > div:nth-child(1) { border-right: 4px solid #3b82f6; background: #eff6ff; }
   .res-info-box > div:nth-child(2) { border-right: 4px solid #10b981; background: #ecfdf5; }
   .res-info-box > div:nth-child(3) { border-right: 4px solid #f59e0b; background: #fffbeb; }
   .res-info-box > div:nth-child(4) { border-right: 4px solid #8b5cf6; background: #f5f3ff; }
-  .res-info-box .full-line { grid-column: 1 / -1; background: #f8fafc; border-right: 4px solid #0ea5e9; }
-  .btn-show-fam { width: 100%; padding: 13px; border: none; border-radius: 15px; background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3); }
+  .res-info-box .full-line { grid-column: 1 / -1; background: #f8fafc; border-right: 4px solid #0ea5e9; border: 1px solid #e2e8f0; }
+  .btn-show-fam { width: 100%; padding: 12px; border: none; border-radius: 15px; background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3); }
   .det-summary { background: linear-gradient(145deg, #ffffff, #fefce8); border-radius: 20px; padding: 14px; margin-bottom: 15px; border: 1.5px solid #fde047; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.15); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 13px; }
-  .det-summary > div { background: #fff; padding: 9px 11px; border-radius: 12px; border: 1px solid #fef08a; }
+  .det-summary > div { padding: 9px 11px; border-radius: 12px; }
   .det-summary > div:nth-child(1) { border-right: 4px solid #2563eb; background: #eff6ff; }
   .det-summary > div:nth-child(2) { border-right: 4px solid #059669; background: #ecfdf5; }
   .det-summary > div:nth-child(3) { border-right: 4px solid #d97706; background: #fffbeb; }
@@ -68,19 +70,21 @@ const html = `<!DOCTYPE html>
   .det-summary > div:nth-child(5) { border-right: 4px solid #0891b2; background: #ecfeff; }
   .det-summary > div:nth-child(6) { border-right: 4px solid #e11d48; background: #fff1f2; }
   .det-summary .full { grid-column: 1 / -1; }
-  .det-summary small { display: block; color: #64748b; font-size: 11px; margin-bottom: 3px; }
-  .det-summary strong { color: #0f172a; font-size: 14px; }
-  .table-hint { font-size: 13px; color: #0052d4; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 16px; border: 2px solid #38bdf8; }
-  table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 15px; text-align: right; }
-  table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 14px 12px; white-space: nowrap; }
-  table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: bold; }
-  table.fam-table tr:nth-child(even) td { background: #eff6ff; }
+  .det-summary small { display: block; color: #475569; font-size: 11px; margin-bottom: 2px; font-weight: 700; }
+  .det-summary strong { color: #0f172a; font-size: 14px; font-weight: 900; }
+  .btn-copy-person { grid-column: 1 / -1; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, #059669, #10b981); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 4px; }
+  .table-hint { font-size: 13px; color: #1d4ed8; font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 18px; border: 2px solid #38bdf8; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.12); }
+  table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14px; text-align: right; }
+  table.fam-table th { background: linear-gradient(135deg, #090d16, #1d4ed8); color: #fbbf24; padding: 14px 12px; white-space: nowrap; font-weight: 900; }
+  table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: 700; }
+  table.fam-table tr:nth-child(even) td { background: #f8fafc; }
   table.fam-table tr.active-row td { background: #fef3c7 !important; }
-  .btn-tbl-view { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; padding: 7px 15px; border-radius: 10px; font-weight: bold; cursor: pointer; }
-  .st-ok { color: #059669; } .st-no { color: #e11d48; }
+  .btn-tbl-view { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border: none; padding: 6px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .st-ok { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 10px; font-size: 12px; }
+  .st-no { background: #ffe4e6; color: #be123c; padding: 4px 10px; border-radius: 10px; font-size: 12px; }
   .footer-badge { text-align: center; margin-top: 22px; }
-  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 900; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
 </style>
 </head>
 <body>
@@ -97,20 +101,20 @@ const html = `<!DOCTYPE html>
 </div>
 <div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="tickerLogo">C12</span><span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span></div></div>
 <header>
-  <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">أونلاين (سحابي)</span></div>
+  <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">أونلاين (VIP)</span></div>
   <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a><button class="btn-top-lock" onclick="lockNow()">خروج</button></div>
 </header>
 <div class="container">
   <div id="screen1">
     <div class="search-card">
-      <div class="scope-bar"><span id="govScopeLabel">بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
-      <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
-      <input type="number" class="input-pill" id="voterId" placeholder="رقم الناخب">
-      <div class="row-2"><input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة"><input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين"></div>
+      <div class="scope-bar"><span id="govScopeLabel">🌍 بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', '🌍 بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
+      <input type="text" class="input-pill" id="fullName" placeholder="👤 اكتب اسم الفرد أو الاسم الثلاثي...">
+      <input type="number" class="input-pill" id="voterId" placeholder="🆔 رقم الناخب">
+      <div class="row-2"><input type="number" class="input-pill" id="famNo" placeholder="👨‍👩‍👧‍👦 رقم العائلة"><input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="🏫 رقم مركز التموين"></div>
       <datalist id="vrcList"></datalist>
-      <div class="action-row"><button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button><button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button></div>
+      <div class="action-row"><button class="btn-search-main" onclick="searchNow()">🔍 موافق (بحث)</button><button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button></div>
     </div>
-    <div class="gov-section-title">يرجى اختيار المحافظة أو البحث العام مباشرة</div>
+    <div class="gov-section-title">📍 يرجى اختيار المحافظة أو البحث العام مباشرة</div>
     <div class="gov-grid" id="govGrid"></div>
   </div>
   <div id="screen2">
@@ -118,9 +122,9 @@ const html = `<!DOCTYPE html>
     <div id="resultsList"></div>
   </div>
   <div id="screen3">
-    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button><strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong></div>
+    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button><strong id="detPersonTitle" style="color:#1d4ed8;font-size:15px;">تفاصيل العائلة</strong></div>
     <div id="detSummaryBox"></div>
-    <div class="table-hint"><span>جدول أفراد العائلة بالكامل</span><span>اسحب الجدول يميناً ويساراً ⇄</span></div>
+    <div class="table-hint"><span>👨‍👩‍👧‍👦 جدول أفراد العائلة بالكامل</span><span>اسحب يميناً ويساراً ⇄</span></div>
     <div class="table-scroll-wrap"><table class="fam-table"><thead><tr><th>عرض</th><th>ت</th><th>الاسم الكامل</th><th>المواليد</th><th>رقم الناخب</th><th>مركز التموين</th><th>حالة البطاقة</th></tr></thead><tbody id="famTableBody"></tbody></table></div>
   </div>
   <div class="footer-badge"><span>CODE 12</span></div>
@@ -150,7 +154,7 @@ function renderGovGrid() {
     const b = document.createElement("button");
     b.className = "gov-btn" + (g.full ? " span-full" : "");
     b.textContent = g.name;
-    b.onclick = function() { selectGov(g.id, "محافظة " + g.name, b); };
+    b.onclick = function() { selectGov(g.id, "📍 محافظة " + g.name, b); };
     grid.appendChild(b);
   });
 }
@@ -158,7 +162,7 @@ function renderGovGrid() {
 function selectGov(id, label, btnEl) {
   SELECTED_GOV = id;
   document.getElementById("govScopeLabel").textContent = label;
-  document.getElementById("modeBadge").textContent = id ? label : "أونلاين (سحابي)";
+  document.getElementById("modeBadge").textContent = id ? label : "أونلاين (VIP)";
   document.getElementById("clearGovBtn").style.display = id ? "inline-block" : "none";
   document.querySelectorAll(".gov-btn").forEach(function(b) { b.classList.remove("active"); });
   if (btnEl) btnEl.classList.add("active");
@@ -169,7 +173,7 @@ function resetAllFields() {
   document.getElementById("voterId").value = "";
   document.getElementById("famNo").value = "";
   document.getElementById("vrcSearch").value = "";
-  selectGov("", "بحث عام في كافة المحافظات", null);
+  selectGov("", "🌍 بحث عام في كافة المحافظات", null);
 }
 
 function goScreen(num) {
@@ -185,8 +189,14 @@ function lockNow() {
 }
 
 function getDeviceInfo() {
-  const m = navigator.userAgent.match(/\(([^)]+)\)/);
-  DEV_NAME = m ? m[1] : navigator.platform;
+  if (window.AndroidBridge && window.AndroidBridge.getDeviceInfo) {
+    const info = JSON.parse(window.AndroidBridge.getDeviceInfo());
+    DEV_ID = info.id || DEV_ID;
+    DEV_NAME = info.name || DEV_NAME;
+  } else {
+    const m = navigator.userAgent.match(/\(([^)]+)\)/);
+    DEV_NAME = m ? m[1] : navigator.platform;
+  }
   document.getElementById("devPreview").textContent = "الجهاز: " + DEV_NAME;
 }
 
@@ -289,10 +299,10 @@ async function searchNow() {
     const area = [r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" / ") || "-";
     const card = document.createElement("div");
     card.className = "res-card";
-    card.innerHTML = '<div class="res-card-head"><div class="res-fullname">' + (r.PER_FIRST||"") + ' ' + (r.PER_FATHER||"") + ' ' + (r.PER_GRAND||"") + '</div><span class="gov-pill">' + (r.GovName||"-") + '</span></div><div class="res-info-box"><div>المواليد: <strong>' + (r.PER_DOB||"-") + '</strong></div><div>رقم الناخب: <strong>' + (r.PER_ID||"-") + '</strong></div><div>العائلة: <strong>' + (r.PER_FAMNO||"-") + '</strong></div><div>المركز: <strong>' + (r.VRC_ID||"-") + '</strong></div><div class="full-line">مركز التموين: <strong>' + (r.VRC_NAME_AR||"-") + '</strong></div><div class="full-line">العنوان: <strong>' + area + '</strong></div></div>';
+    card.innerHTML = '<div class="res-card-head"><div class="res-fullname">👤 ' + (r.PER_FIRST||"") + ' ' + (r.PER_FATHER||"") + ' ' + (r.PER_GRAND||"") + '</div><span class="gov-pill">' + (r.GovName||"-") + '</span></div><div class="res-info-box"><div>🎂 المواليد: <strong>' + (r.PER_DOB||"-") + '</strong></div><div>🆔 الناخب: <strong>' + (r.PER_ID||"-") + '</strong></div><div>👨‍👩‍👧‍👦 العائلة: <strong>' + (r.PER_FAMNO||"-") + '</strong></div><div>🏢 المركز: <strong>' + (r.VRC_ID||"-") + '</strong></div><div class="full-line">🏫 التموين: <strong>' + (r.VRC_NAME_AR||"-") + '</strong></div><div class="full-line">📍 العنوان: <strong>' + area + '</strong></div></div>';
     const btn = document.createElement("button");
     btn.className = "btn-show-fam";
-    btn.textContent = "عرض التفاصيل وأفراد العائلة";
+    btn.textContent = "📋 عرض التفاصيل وأفراد العائلة";
     btn.onclick = function() { openFamilyTable(idx); };
     card.appendChild(btn);
     list.appendChild(card);
@@ -301,7 +311,8 @@ async function searchNow() {
 }
 
 function showMemberSummary(r) {
-  document.getElementById("detPersonTitle").textContent = (r.PER_FIRST||"") + " " + (r.PER_FATHER||"") + " " + (r.PER_GRAND||"");
+  const fullName = (r.PER_FIRST||"") + " " + (r.PER_FATHER||"") + " " + (r.PER_GRAND||"");
+  document.getElementById("detPersonTitle").textContent = fullName;
   const area = [r.GovName, r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" - ") || "غير محدد";
   const exactAddr = r.PC_ADDRESS || r.VRC_ADDRESS || "غير متوفر";
   const box = document.getElementById("detSummaryBox");
@@ -309,12 +320,12 @@ function showMemberSummary(r) {
   const wrap = document.createElement("div");
   wrap.className = "det-summary";
   const fields = [
-    { label: "المحافظة / القضاء / المحلة", val: area, full: true },
-    { label: "مركز التسجيل / التموين", val: (r.VRC_NAME_AR||"-") + " (" + (r.VRC_ID||"-") + ")", full: false },
-    { label: "مركز الاقتراع", val: (r.PC_NAME||"-") + " (" + (r.PCNO||"-") + ")", full: false },
-    { label: "الموقع الدقيق وأقرب نقطة دالة", val: exactAddr, full: true },
-    { label: "المحطة والتسلسل", val: "محطة " + (r.PSNO||"-") + " / تسلسل " + (r.VoterSEQ||"-"), full: false },
-    { label: "حالة البطاقة", val: (r.VoterCard_Status||"-"), full: false }
+    { label: "📍 المحافظة / القضاء / المحلة", val: area, full: true },
+    { label: "🏫 مركز التموين", val: (r.VRC_NAME_AR||"-") + " (" + (r.VRC_ID||"-") + ")", full: false },
+    { label: "🗳️ مركز الاقتراع", val: (r.PC_NAME||"-") + " (" + (r.PCNO||"-") + ")", full: false },
+    { label: "🧭 الموقع الدقيق وأقرب نقطة دالة", val: exactAddr, full: true },
+    { label: "🔢 المحطة والتسلسل", val: "محطة " + (r.PSNO||"-") + " / تسلسل " + (r.VoterSEQ||"-"), full: false },
+    { label: "💳 حالة البطاقة", val: (r.VoterCard_Status||"-"), full: false }
   ];
   fields.forEach(function(f) {
     const d = document.createElement("div");
@@ -322,6 +333,16 @@ function showMemberSummary(r) {
     d.innerHTML = "<small>" + f.label + "</small><strong>" + f.val + "</strong>";
     wrap.appendChild(d);
   });
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "btn-copy-person";
+  copyBtn.textContent = "📋 نسخ معلومات الفرد لإرسالها";
+  copyBtn.onclick = function() {
+    const txt = "👤 الاسم: " + fullName + "\n🎂 المواليد: " + (r.PER_DOB||"-") + "\n🆔 رقم الناخب: " + (r.PER_ID||"-") + "\n👨‍👩‍👧‍👦 رقم العائلة: " + (r.PER_FAMNO||"-") + "\n📍 المنطقة: " + area + "\n🏫 مركز التموين: " + (r.VRC_NAME_AR||"-") + "\n🗳️ مركز الاقتراع: " + (r.PC_NAME||"-") + " (" + exactAddr + ")";
+    navigator.clipboard.writeText(txt);
+    copyBtn.textContent = "✅ تم النسخ بنجاح!";
+    setTimeout(function() { copyBtn.textContent = "📋 نسخ معلومات الفرد لإرسالها"; }, 2000);
+  };
+  wrap.appendChild(copyBtn);
   box.appendChild(wrap);
 }
 
@@ -353,7 +374,7 @@ async function openFamilyTable(idx) {
     btn.onclick = function() { window.selectFamilyMember(i); };
     tdBtn.appendChild(btn);
     tr.appendChild(tdBtn);
-    tr.insertAdjacentHTML("beforeend", "<td>" + (i+1) + "</td><td>" + (m.PER_FIRST||"") + " " + (m.PER_FATHER||"") + " " + (m.PER_GRAND||"") + "</td><td>" + (m.PER_DOB||"-") + "</td><td>" + (m.PER_ID||"-") + "</td><td>" + (m.VRC_NAME_AR||"-") + "</td><td class='" + (st.includes("غير")?"st-no":"st-ok") + "'>" + st + "</td>");
+    tr.insertAdjacentHTML("beforeend", "<td>" + (i+1) + "</td><td>" + (m.PER_FIRST||"") + " " + (m.PER_FATHER||"") + " " + (m.PER_GRAND||"") + "</td><td>" + (m.PER_DOB||"-") + "</td><td>" + (m.PER_ID||"-") + "</td><td>" + (m.VRC_NAME_AR||"-") + "</td><td><span class='" + (st.includes("غير")?"st-no":"st-ok") + "'>" + st + "</span></td>");
     tbody.appendChild(tr);
   });
 }
