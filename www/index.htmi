@@ -7,6 +7,45 @@
 <style>
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
   body { margin: 0; background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 35%, #eef2ff 100%); color: #0f172a; padding-bottom: 35px; min-height: 100vh; }
+
+  /* شاشة الشعار المتحرك CODE 12 (تجمع من الأعلى والأسفل + تفليش عند الخروج) */
+  #c12SplashOverlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: radial-gradient(circle at center, #172554 0%, #0b132b 70%, #040814 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease;
+  }
+  .c12-stage {
+    display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr;
+    padding: 20px 30px; border-radius: 26px;
+    border: 2.5px solid rgba(56, 189, 248, 0.25);
+    background: rgba(11, 19, 43, 0.78);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c12-stage.locked-in {
+    border-color: #38bdf8;
+    box-shadow: 0 0 45px rgba(56, 189, 248, 0.85), inset 0 0 22px rgba(56, 189, 248, 0.3);
+    transform: scale(1.03);
+  }
+  .c12-char {
+    font-family: 'Arial Black', Impact, sans-serif;
+    font-size: 46px; font-weight: 900; letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 0 12px #38bdf8, 0 0 26px #0284c7;
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .c12-char.gold {
+    color: #fde047;
+    text-shadow: 0 0 14px #f59e0b, 0 0 28px #d97706;
+  }
+  .c12-sub-tag {
+    margin-top: 16px; color: #38bdf8; font-size: 13px; font-weight: bold;
+    letter-spacing: 1.5px; opacity: 0; transition: opacity 0.35s ease;
+  }
+  #c12SplashOverlay.ready .c12-sub-tag { opacity: 1; }
+
   .lock-overlay { position: fixed; inset: 0; background: rgba(11, 19, 43, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .lock-box { background: #1c2541; border: 2px solid #38bdf8; border-radius: 24px; padding: 24px 18px; max-width: 380px; width: 100%; text-align: center; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
   .lock-logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; background: #0b132b; border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #38bdf8; }
@@ -87,6 +126,18 @@
 </style>
 </head>
 <body>
+<div id="c12SplashOverlay">
+  <div class="c12-stage" id="c12Stage">
+    <span class="c12-char" data-in-y="-150px" data-out-x="-160px" data-out-y="-130px" data-out-r="-45deg">C</span>
+    <span class="c12-char" data-in-y="150px"  data-out-x="-75px"  data-out-y="145px"  data-out-r="38deg">O</span>
+    <span class="c12-char" data-in-y="-150px" data-out-x="0px"    data-out-y="-160px" data-out-r="-25deg">D</span>
+    <span class="c12-char" data-in-y="150px"  data-out-x="85px"   data-out-y="140px"  data-out-r="42deg">E</span>
+    <span class="c12-char gold" data-in-y="-150px" data-out-x="145px" data-out-y="-125px" data-out-r="-50deg" style="margin-left:12px;">1</span>
+    <span class="c12-char gold" data-in-y="150px"  data-out-x="185px" data-out-y="130px"  data-out-r="55deg">2</span>
+  </div>
+  <div class="c12-sub-tag" id="c12SplashSub">CODE 12 • بوابة الاستعلام الذكي</div>
+</div>
+
 <div class="lock-overlay" id="activationLockScreen">
   <div class="lock-box">
     <div class="lock-logo" id="lockLogoBadge">C12</div>
@@ -156,6 +207,72 @@ const ORDERED_GOVS = [
   {id: "18", name: "بلد"}, {id: "32", name: "بصرة"}, {id: "33", name: "ذي قار"},
   {id: "19", name: "الانبار", full: true}
 ];
+
+function playSplashEnter() {
+  const ov = document.getElementById("c12SplashOverlay");
+  const st = document.getElementById("c12Stage");
+  const chars = document.querySelectorAll(".c12-char");
+  if (!ov) return;
+
+  ov.style.display = "flex";
+  ov.style.opacity = "1";
+  ov.classList.remove("ready");
+  st.classList.remove("locked-in");
+
+  // وضع الحروف بالتناوب فوق وأسفل
+  chars.forEach(el => {
+    el.style.transition = "none";
+    el.style.opacity = "0";
+    el.style.transform = `translateY(${el.dataset.inY}) scale(1.25)`;
+  });
+
+  // تجميع سريع خلال 0.55 ثانية
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      chars.forEach(el => {
+        el.style.transition = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease";
+        el.style.opacity = "1";
+        el.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
+      });
+      setTimeout(() => {
+        st.classList.add("locked-in");
+        ov.classList.add("ready");
+      }, 480);
+      setTimeout(() => {
+        ov.style.opacity = "0";
+        setTimeout(() => { ov.style.display = "none"; }, 420);
+      }, 1350);
+    });
+  });
+}
+
+function lockAndExit() {
+  const ov = document.getElementById("c12SplashOverlay");
+  const st = document.getElementById("c12Stage");
+  const sub = document.getElementById("c12SplashSub");
+  const chars = document.querySelectorAll(".c12-char");
+
+  if (sub) sub.textContent = "جاري الإغلاق الآمن...";
+  ov.style.display = "flex";
+  ov.style.opacity = "1";
+  st.classList.add("locked-in");
+
+  // تفليش وتناثر الشعار خلال 0.55 ثانية عند الخروج
+  setTimeout(() => {
+    st.classList.remove("locked-in");
+    chars.forEach(el => {
+      el.style.transition = "transform 0.55s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.45s ease";
+      el.style.opacity = "0";
+      el.style.transform = `translate(${el.dataset.outX}, ${el.dataset.outY}) rotate(${el.dataset.outR}) scale(0.35)`;
+    });
+  }, 80);
+
+  setTimeout(() => {
+    resetAllFields();
+    goScreen(1);
+    if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
+  }, 680);
+}
 
 function getDeviceId() {
   if (window.AndroidBridge && window.AndroidBridge.getDeviceId) {
@@ -298,12 +415,6 @@ async function syncConfigFromServer() {
   if (saved && saved.code) reportDeviceToCloud(saved.code);
   applyGlobalConfig();
   checkActivationState();
-}
-
-function lockAndExit() {
-  resetAllFields();
-  goScreen(1);
-  if (window.AndroidBridge && window.AndroidBridge.exitApp) window.AndroidBridge.exitApp();
 }
 </script>
 <script>
@@ -577,6 +688,7 @@ async function openFamilyTable(idx) {
 }
 
 window.onload = function() {
+  playSplashEnter();
   document.getElementById("searchCounter").textContent = "عمليات البحث: " + SEARCH_COUNT;
   renderGovGrid();
   applyGlobalConfig();
