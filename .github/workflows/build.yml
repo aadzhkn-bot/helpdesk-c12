@@ -132,7 +132,7 @@ jobs:
               '        String[] cols = c.getColumnNames();',
               '        while (c.moveToNext()) {',
               '          JSONObject obj = new JSONObject();',
-              '          for (int i = 0; i < cols.length(); i++) obj.put(cols[i], c.getString(i));',
+              '          for (int i = 0; i < cols.length; i++) obj.put(cols[i], c.getString(i));',
               '          arr.put(obj);',
               '        }',
               '        c.close();',
