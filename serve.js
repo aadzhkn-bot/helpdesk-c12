@@ -20,13 +20,18 @@ export default {
         if (!r.ok) return new Response("الملف real_sample.sql غير جاهز بعد", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
         const text = await r.text();
 
+        const dropTables = ["PersonHD", "GovernorateHD", "Comp", "VRC_HD", "PC_HD", "Rigestered_CaseTB", "VoterCard_StatusTB"];
+        await env.DB.batch(dropTables.map(t => env.DB.prepare("DROP TABLE IF EXISTS " + t)));
+
+        const createMatches = text.match(/CREATE TABLE IF NOT EXISTS[\s\S]*?\);/g) || [];
+        for (const cSql of createMatches) {
+          const cleanCreate = cSql.replace(/\s+/g, " ").trim();
+          await env.DB.prepare(cleanCreate).run();
+        }
+
         const inserts = text.split("\n")
           .map(l => l.trim())
           .filter(l => l.startsWith("INSERT OR REPLACE INTO") && l.endsWith(";"));
-
-        try {
-          await env.DB.prepare("DELETE FROM PersonHD WHERE PER_ID IN ('10001','10002','10003','100200300','100200301','100200302')").run();
-        } catch (e) {}
 
         let okCount = 0;
         for (let i = 0; i < inserts.length; i += 50) {
@@ -34,7 +39,7 @@ export default {
           await env.DB.batch(chunk);
           okCount += chunk.length;
         }
-        return new Response("تم استيراد (" + okCount + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response("تم استبدال الجداول القديمة واستيراد (" + okCount + ") سجل حقيقي من قاعدتك بنجاح 100%!", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       } catch (e) {
         return new Response("خطأ أثناء الاستيراد: " + e.message, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
