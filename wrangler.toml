@@ -2,7 +2,7 @@ name = "helpdesk-c12"
 main = "serve.js"
 compatibility_date = "2024-12-01"
 
-[[rules]]
-type = "Text"
-globs = ["**/*.html"]
-fallthrough = true
+[[d1_databases]]
+binding = "DB"
+database_name = "helpdesk-db"
+database_id = "c338b6da-3ee2-4231-8181-ccb2043a4130"
