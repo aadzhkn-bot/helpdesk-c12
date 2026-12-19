@@ -33,17 +33,16 @@ const html = `<!DOCTYPE html>
   .search-card { background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); border: 1.5px solid #e2e8f0; }
   .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: 900; color: #1d4ed8; background: #eff6ff; padding: 8px 14px; border-radius: 14px; }
   .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .input-pill { width: 100%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 16px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: 700; transition: 0.2s; }
-  .input-pill:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+  .input-pill { width: 100%; padding: 12px 16px; border: 1.5px solid #cbd5e1; border-radius: 16px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: 700; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
   .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 12px 10px; }
   .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 9px; }
-  .btn-search-main { padding: 13px; border: none; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 15px rgba(29, 78, 216, 0.3); }
+  .btn-search-main { padding: 13px; border: none; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
   .btn-search-clear { padding: 13px; border: none; border-radius: 16px; background: linear-gradient(135deg, #be123c, #e11d48); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
   .gov-section-title { text-align: center; font-size: 14px; font-weight: 900; color: #1e293b; margin: 18px 0 12px; }
   .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .gov-btn { background: linear-gradient(135deg, #1e40af, #2563eb); color: #fff; border: none; padding: 12px 6px; border-radius: 16px; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(30, 64, 175, 0.2); transition: 0.15s; }
-  .gov-btn.active { background: linear-gradient(135deg, #090d16, #1e293b); color: #fbbf24; border: 2px solid #fbbf24; box-shadow: 0 0 14px rgba(251, 191, 36, 0.45); transform: scale(1.03); }
+  .gov-btn { background: linear-gradient(135deg, #1e40af, #2563eb); color: #fff; border: none; padding: 12px 6px; border-radius: 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .gov-btn.active { background: linear-gradient(135deg, #090d16, #1e293b); color: #fbbf24; border: 2px solid #fbbf24; }
   .gov-btn.span-full { grid-column: 1 / -1; }
   #screen2, #screen3 { display: none; }
   .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 15px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
@@ -60,8 +59,8 @@ const html = `<!DOCTYPE html>
   .res-info-box > div:nth-child(3) { border-right: 4px solid #f59e0b; background: #fffbeb; }
   .res-info-box > div:nth-child(4) { border-right: 4px solid #8b5cf6; background: #f5f3ff; }
   .res-info-box .full-line { grid-column: 1 / -1; background: #f8fafc; border-right: 4px solid #0ea5e9; border: 1px solid #e2e8f0; }
-  .btn-show-fam { width: 100%; padding: 12px; border: none; border-radius: 15px; background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3); }
-  .det-summary { background: linear-gradient(145deg, #ffffff, #fefce8); border-radius: 20px; padding: 14px; margin-bottom: 15px; border: 1.5px solid #fde047; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.15); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 13px; }
+  .btn-show-fam { width: 100%; padding: 12px; border: none; border-radius: 15px; background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .det-summary { background: linear-gradient(145deg, #ffffff, #fefce8); border-radius: 20px; padding: 14px; margin-bottom: 15px; border: 1.5px solid #fde047; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 13px; }
   .det-summary > div { padding: 9px 11px; border-radius: 12px; }
   .det-summary > div:nth-child(1) { border-right: 4px solid #2563eb; background: #eff6ff; }
   .det-summary > div:nth-child(2) { border-right: 4px solid #059669; background: #ecfdf5; }
@@ -74,7 +73,7 @@ const html = `<!DOCTYPE html>
   .det-summary strong { color: #0f172a; font-size: 14px; font-weight: 900; }
   .btn-copy-person { grid-column: 1 / -1; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, #059669, #10b981); color: #fff; font-size: 14px; font-weight: 900; cursor: pointer; margin-top: 4px; }
   .table-hint { font-size: 13px; color: #1d4ed8; font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 18px; border: 2px solid #38bdf8; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.12); }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 18px; border: 2px solid #38bdf8; }
   table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14px; text-align: right; }
   table.fam-table th { background: linear-gradient(135deg, #090d16, #1d4ed8); color: #fbbf24; padding: 14px 12px; white-space: nowrap; font-weight: 900; }
   table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: 700; }
@@ -84,7 +83,7 @@ const html = `<!DOCTYPE html>
   .st-ok { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 10px; font-size: 12px; }
   .st-no { background: #ffe4e6; color: #be123c; padding: 4px 10px; border-radius: 10px; font-size: 12px; }
   .footer-badge { text-align: center; margin-top: 22px; }
-  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 900; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -388,63 +387,24 @@ window.onload = async function() {
 </script>
 </body>
 </html>`;
-const adminHtml = `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم - CODE 12</title>
-<style>
-body{font-family:Tahoma;background:#0b132b;color:#fff;padding:15px;max-width:600px;margin:auto}
-.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:1px solid #38bdf8}
-input,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:none;font-size:15px}
-button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}
-.btn-del{background:#e11d48;width:auto;padding:5px 10px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-td,th{border-bottom:1px solid #334155;padding:8px;text-align:right}
-</style></head>
-<body>
-<h2>لوحة تحكم علوشي (C12)</h2>
-<div class="card">
-  <h3>إعدادات التطبيق</h3>
-  <input id="t" placeholder="عنوان التطبيق (علوشي)">
-  <input id="a" placeholder="نص الشريط المتحرك">
-  <input id="c" placeholder="رابط التواصل (تليجرام)">
-  <input id="l" placeholder="نص الشعار (C12)">
-  <button onclick="saveSet()">حفظ الإعدادات</button>
-</div>
-<div class="card">
-  <h3>توليد كود تفعيل جديد</h3>
-  <input id="nc" placeholder="اكتب كود جديد (مثلاً: ALI2026)">
-  <button onclick="addCode()">إضافة الكود</button>
-  <table><thead><tr><th>الكود</th><th>الجهاز</th><th>إجراء</th></tr></thead><tbody id="tb"></tbody></table>
-</div>
-<script>
-async function load(){
-  const r = await fetch('/api/admin/data').then(x=>x.json());
-  document.getElementById('t').value = r.set.title||'';
-  document.getElementById('a').value = r.set.adText||'';
-  document.getElementById('c').value = r.set.contactUrl||'';
-  document.getElementById('l').value = r.set.logoText||'';
-  document.getElementById('tb').innerHTML = r.codes.map(x=>'<tr><td>'+x.code+'</td><td>'+(x.deviceName||'غير مفعل')+'</td><td><button class="btn-del" onclick="delCode(\\''+x.code+'\\')">حذف</button></td></tr>').join('');
-}
-async function saveSet(){
-  await fetch('/api/admin/settings',{method:'POST',body:JSON.stringify({title:t.value,adText:a.value,contactUrl:c.value,logoText:l.value})});
-  alert('تم الحفظ');
-}
-async function addCode(){
-  if(!nc.value) return;
-  await fetch('/api/admin/code',{method:'POST',body:JSON.stringify({action:'add',code:nc.value})});
-  nc.value=''; load();
-}
-async function delCode(c){
-  await fetch('/api/admin/code',{method:'POST',body:JSON.stringify({action:'del',code:c})});
-  load();
-}
-load();
-</script></body></html>`;
+const adminLines = [
+  '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة التحكم - CODE 12</title>',
+  '<style>body{font-family:Tahoma;background:#0b132b;color:#fff;padding:15px;max-width:600px;margin:auto}.card{background:#1e293b;padding:15px;border-radius:15px;margin-bottom:15px;border:1px solid #38bdf8}input,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:none;font-size:15px}button{background:#0284c7;color:#fff;font-weight:bold;cursor:pointer}.btn-del{background:#e11d48;width:auto;padding:5px 10px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:right}</style></head>',
+  '<body><h2>لوحة تحكم علوشي (C12)</h2>',
+  '<div class="card"><h3>إعدادات التطبيق</h3><input id="t" placeholder="عنوان التطبيق"><input id="a" placeholder="نص الشريط المتحرك"><input id="c" placeholder="رابط التواصل"><input id="l" placeholder="نص الشعار"><button onclick="saveSet()">حفظ الإعدادات</button></div>',
+  '<div class="card"><h3>توليد كود تفعيل جديد</h3><input id="nc" placeholder="اكتب كود جديد"><button onclick="addCode()">إضافة الكود</button><table><thead><tr><th>الكود</th><th>الجهاز</th><th>إجراء</th></tr></thead><tbody id="tb"></tbody></table></div>',
+  '<script>',
+  'async function load(){const r=await fetch("/api/admin/data").then(x=>x.json());t.value=r.set.title||"";a.value=r.set.adText||"";c.value=r.set.contactUrl||"";l.value=r.set.logoText||"";tb.innerHTML=r.codes.map(x=>"<tr><td>"+x.code+"</td><td>"+(x.deviceName||"غير مفعل")+"</td><td><button class=btn-del onclick=delCode(\'"+x.code+"\')>حذف</button></td></tr>").join("");}',
+  'async function saveSet(){await fetch("/api/admin/settings",{method:"POST",body:JSON.stringify({title:t.value,adText:a.value,contactUrl:c.value,logoText:l.value})});alert("تم الحفظ");}',
+  'async function addCode(){if(!nc.value)return;await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"add",code:nc.value})});nc.value="";load();}',
+  'async function delCode(x){await fetch("/api/admin/code",{method:"POST",body:JSON.stringify({action:"del",code:x})});load();}',
+  'load();</script></body></html>'
+];
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/admin") return new Response(adminHtml, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    if (url.pathname === "/admin") return new Response(adminLines.join(""), { headers: { "Content-Type": "text/html; charset=utf-8" } });
     if (url.pathname === "/api/verify" && request.method === "POST") {
       const b = await request.json();
       const row = await env.DB.prepare("SELECT * FROM codes WHERE code = ?").bind(b.code).first();
