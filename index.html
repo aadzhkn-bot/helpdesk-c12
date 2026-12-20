@@ -29,7 +29,6 @@
   .btn-act { width: 100%; padding: 13px; border-radius: 12px; border: none; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
   .btn-contact-lock { display: inline-block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; background: #059669; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
   .lock-msg { color: #fda4af; font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .db-bar { background: #dbeafe; color: #1e3a8a; padding: 8px 12px; border-radius: 14px; font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 12px; border: 1px solid #93c5fd; }
   .search-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
   .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; font-size: 14px; font-weight: bold; color: #1d4ed8; }
   .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -43,6 +42,7 @@
   .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
   .gov-btn { background: #0052d4; color: #fff; border: none; padding: 13px 6px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.15s; }
   .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; }
+  .gov-btn.span-full { grid-column: 1 / -1; }
   #screen2, #screen3 { display: none; }
   .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 14px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
   .btn-new-search { background: #e11d48; color: #fff; border: none; padding: 9px 16px; border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
@@ -90,7 +90,6 @@
 </header>
 <div class="container">
   <div id="screen1">
-    <div class="db-bar" id="dbStatusBar">جاري تجهيز قاعدة البيانات المحلية...</div>
     <div class="search-card">
       <div class="scope-bar"><span id="govScopeLabel">بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
       <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
@@ -123,38 +122,39 @@ let SELECTED_GOV = "";
 window.famMembersList = [];
 
 const ORDERED_GOVS = [
-  {id: "بغداد", name: "بغداد"}, {id: "بصرة", name: "البصرة"}, {id: "نينوى", name: "نينوى"},
-  {id: "اربيل", name: "أربيل"}, {id: "نجف", name: "النجف"}, {id: "كربلاء", name: "كربلاء"},
-  {id: "بابل", name: "بابل"}, {id: "انبار", name: "الأنبار"}, {id: "ديالى", name: "ديالى"},
-  {id: "كركوك", name: "كركوك"}, {id: "صلاح الدين", name: "صلاح الدين"}, {id: "ذي قار", name: "ذي قار"},
-  {id: "واسط", name: "واسط"}, {id: "ميسان", name: "ميسان"}, {id: "قادسية", name: "القادسية"},
-  {id: "مثنى", name: "المثنى"}, {id: "سليمانية", name: "السليمانية"}, {id: "دهوك", name: "دهوك"}
+  {id: "24", name: "مثنى"}, {id: "25", name: "نجف"}, {id: "13", name: "نينوى"},
+  {id: "28", name: "ميسان"}, {id: "11", name: "اربيل"}, {id: "16", name: "دهوك"},
+  {id: "21", name: "ديالى"}, {id: "14", name: "كركوك"}, {id: "15", name: "سليمانية"},
+  {id: "27", name: "كربلاء"}, {id: "18", name: "صلاح الدين"}, {id: "26", name: "قادسية"},
+  {id: "23", name: "بابل"}, {id: "22", name: "بغداد"}, {id: "31", name: "واسط"},
+  {id: "18", name: "بلد"}, {id: "32", name: "بصرة"}, {id: "33", name: "ذي قار"},
+  {id: "19", name: "الانبار", full: true}
 ];
 
-window.onDbProgress = function(pct) {
-  const bar = document.getElementById("dbStatusBar");
-  if (!bar) return;
-  if (pct >= 100) {
-    bar.style.background = "#dcfce7";
-    bar.style.color = "#15803d";
-    bar.textContent = "✅ قاعدة البيانات جاهزة للبحث السريع (18 محافظة)";
-    initDB();
-  } else {
-    bar.textContent = "⏳ جاري تهيئة القاعدة لأول مرة: " + pct + "%";
-  }
-};
-
-function renderGovGrid() {
+function drawGovButtons(list) {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
-  ORDERED_GOVS.forEach(function(g) {
+  list.forEach(function(g, idx) {
     const b = document.createElement("button");
-    b.className = "gov-btn";
+    const isLastOdd = (idx === list.length - 1) && (list.length % 3 === 1);
+    b.className = "gov-btn" + ((g.full || isLastOdd) ? " span-full" : "");
     b.textContent = g.name;
-    b.onclick = function() { selectGov(g.id, "محافظة " + g.name, b); };
+    b.onclick = function() { selectGov(String(g.id), "محافظة " + g.name, b); };
     grid.appendChild(b);
   });
 }
+
+async function renderGovGrid() {
+  drawGovButtons(ORDERED_GOVS);
+  try {
+    const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD ORDER BY CAST(GovNo AS INTEGER) ASC");
+    if (dbGovs && dbGovs.length > 0) drawGovButtons(dbGovs);
+  } catch (e) {}
+}
+
+window.onDbProgress = function(pct) {
+  if (pct >= 100) initDB();
+};
 
 function selectGov(id, label, btnEl) {
   SELECTED_GOV = id;
@@ -188,7 +188,7 @@ function getDeviceInfo() {
   if (window.AndroidBridge) {
     if (window.AndroidBridge.getDeviceId) DEV_ID = window.AndroidBridge.getDeviceId() || DEV_ID;
     if (window.AndroidBridge.getDeviceName) DEV_NAME = window.AndroidBridge.getDeviceName() || DEV_NAME;
-    if (window.AndroidBridge.isDbReady && window.AndroidBridge.isDbReady()) window.onDbProgress(100);
+    if (window.AndroidBridge.isDbReady && window.AndroidBridge.isDbReady()) initDB();
   }
   document.getElementById("devPreview").textContent = "الجهاز: " + DEV_NAME;
 }
@@ -242,6 +242,7 @@ async function dbQuery(sql, params) {
 }
 
 async function initDB() {
+  await renderGovGrid();
   try {
     const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
     const dl = document.getElementById("vrcList");
@@ -259,14 +260,11 @@ async function searchNow() {
   const famTxt = document.getElementById("famNo").value.trim();
   const vrcTxt = document.getElementById("vrcSearch").value.trim();
   if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم أو رقم الناخب أو العائلة");
-  if (window.AndroidBridge && window.AndroidBridge.isDbReady && !window.AndroidBridge.isDbReady()) return alert("يرجى الانتظار حتى يكتمل تجهيز قاعدة البيانات 100%");
 
   let where = [], params = [];
   if (SELECTED_GOV) {
-    if (SELECTED_GOV === "اربيل") { where.push("(g.GovName LIKE ? OR g.GovName LIKE ?)"); params.push("%اربيل%", "%أربيل%"); }
-    else if (SELECTED_GOV === "انبار") { where.push("(g.GovName LIKE ? OR g.GovName LIKE ?)"); params.push("%انبار%", "%أنبار%"); }
-    else if (SELECTED_GOV === "قادسية") { where.push("(g.GovName LIKE ? OR g.GovName LIKE ?)"); params.push("%قادسية%", "%ديوانية%"); }
-    else { where.push("g.GovName LIKE ?"); params.push("%" + SELECTED_GOV + "%"); }
+    where.push("p.GOV_MOT_ID = ?");
+    params.push(SELECTED_GOV);
   }
   if (voterTxt) { where.push("p.PER_ID = ?"); params.push(voterTxt); }
   if (nameTxt) {
@@ -282,7 +280,7 @@ async function searchNow() {
     else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
   }
 
-  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
+  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
 
   const rows = await dbQuery(sql, params);
   window.lastRows = rows;
@@ -343,7 +341,7 @@ async function openFamilyTable(idx) {
   showMemberSummary(r);
   const tbody = document.getElementById("famTableBody");
   tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري جلب أفراد العائلة...</td></tr>";
-  const members = await dbQuery("SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE p.PER_FAMNO = ? AND p.VRC_ID = ? AND p.PCNO = ? GROUP BY p.PER_ID ORDER BY p.PER_DOB ASC", [r.PER_FAMNO, r.VRC_ID, r.PCNO]);
+  const members = await dbQuery("SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE p.PER_FAMNO = ? AND p.VRC_ID = ? AND COALESCE(p.GOV_MOT_ID,'') = COALESCE(?,'') AND COALESCE(p.MAH,'') = COALESCE(?,'') AND COALESCE(p.ZUQ,'') = COALESCE(?,'') AND COALESCE(p.DAR,'') = COALESCE(?,'') GROUP BY p.PER_ID ORDER BY p.PER_DOB ASC", [r.PER_FAMNO, r.VRC_ID, r.GOV_MOT_ID || "", r.MAH || "", r.ZUQ || "", r.DAR || ""]);
   window.famMembersList = members;
   tbody.innerHTML = "";
   members.forEach(function(m, i) {
