@@ -45,7 +45,6 @@
     letter-spacing: 1.5px; opacity: 0; transition: opacity 0.35s ease;
   }
   #c12SplashOverlay.ready .c12-sub-tag { opacity: 1; }
-
   .lock-overlay { position: fixed; inset: 0; background: rgba(11, 19, 43, 0.96); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .lock-box { background: #1c2541; border: 2px solid #38bdf8; border-radius: 24px; padding: 24px 18px; max-width: 380px; width: 100%; text-align: center; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
   .lock-logo { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 18px; background: #0b132b; border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #38bdf8; }
@@ -193,7 +192,6 @@ window.onDbProgress = function(pct) {
     <a class="btn-lock-support" id="suspendSupportBtn" href="https://t.me" target="_blank">💬 تواصل مع المطور</a>
   </div>
 </div>
-
 <div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="marqueeLogoBadge">C12</span><span id="marqueeTextContent">تم تصميم التطبيق بواسطة CODE 12</span></div></div>
 <header>
   <div class="brand-right"><div class="logo-box" id="appLogoBadge">C12</div><h1 class="header-title" id="appMainTitle">علوشي</h1><span class="header-badge" id="modeBadge">• أوفلاين (شامل)</span></div>
@@ -450,7 +448,7 @@ async function syncConfigFromServer() {
   applyGlobalConfig();
   checkActivationState();
 }
-</script>
+
 function renderGovGrid() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
@@ -559,183 +557,16 @@ async function initVRCList() {
     } catch (e) {}
   }, 1500);
 }
-async function searchNow() {
-  const nameTxt = document.getElementById("fullName").value.trim();
-  const voterTxt = document.getElementById("voterId").value.trim();
-  const famTxt = document.getElementById("famNo").value.trim();
-  const vrcTxt = document.getElementById("vrcSearch").value.trim();
-  if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم الثلاثي أو رقم الناخب أو رقم البطاقة التموينية");
-
-  let where = [], params = [];
-  if (SELECTED_GOV) { where.push("p.GOV_MOT_ID = ?"); params.push(SELECTED_GOV); }
-  if (voterTxt) { where.push("(TRIM(p.PER_ID) = ? OR p.PER_ID LIKE ?)"); params.push(voterTxt, "%" + voterTxt); }
-  if (nameTxt) {
-    const parts = nameTxt.split(/\s+/);
-    if (parts[0]) { where.push("p.PER_FIRST LIKE ?"); params.push(parts[0] + "%"); }
-    if (parts[1]) { where.push("p.PER_FATHER LIKE ?"); params.push(parts[1] + "%"); }
-    if (parts[2]) { where.push("p.PER_GRAND LIKE ?"); params.push(parts[2] + "%"); }
+function formatJokerContact(raw) {
+  const v = (raw || "").trim();
+  if (!v) return "https://t.me";
+  if (v.startsWith("http://") || v.startsWith("https://")) return v;
+  if (v.startsWith("@")) return "https://t.me" + v.substring(1);
+  const digits = v.replace(/[\s\-\(\)]/g, "");
+  if (/^\+?\d{7,15}$/.test(digits)) {
+    let clean = digits.replace(/^\+/, "");
+    if (clean.startsWith("07")) clean = "964" + clean.substring(1);
+    return "https://wa.me" + clean;
   }
-  if (famTxt) { where.push("(TRIM(p.PER_FAMNO) = ? OR p.PER_FAMNO LIKE ?)"); params.push(famTxt, "%" + famTxt); }
-  if (vrcTxt) {
-    const vrcCode = vrcTxt.split("-")[0].trim();
-    if (/^\d+$/.test(vrcCode)) { where.push("p.VRC_ID = ?"); params.push(vrcCode); }
-    else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
-  }
-
-  const btn = document.getElementById("searchBtn");
-  btn.textContent = "⏳ جاري البحث...";
-  btn.disabled = true;
-
-  try {
-    const sql = "SELECT p.*, (SELECT COUNT(*) FROM PersonHD p2 WHERE p2.PER_FAMNO = p.PER_FAMNO AND p2.VRC_ID = p.VRC_ID) AS FAM_COUNT, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " LIMIT 60";
-    const rows = await dbQuery(sql, params);
-    SEARCH_COUNT++;
-    localStorage.setItem("c12_search_count", SEARCH_COUNT);
-    document.getElementById("searchCounter").textContent = "عمليات البحث: " + SEARCH_COUNT;
-    window.lastRows = rows;
-    document.getElementById("resCountText").textContent = "(" + rows.length + ") نتيجة";
-    const list = document.getElementById("resultsList");
-    list.innerHTML = "";
-
-    if (!rows.length) {
-      list.innerHTML = '<div class="res-card" style="text-align:center;color:#e11d48;font-weight:bold;">لا توجد نتائج مطابقة لبحثك</div>';
-      goScreen(2);
-      return;
-    }
-
-    rows.forEach(function(r, idx) {
-      const card = document.createElement("div");
-      card.className = "res-card";
-      card.innerHTML = '<div class="res-card-head"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="res-fullname">' + getFullName(r) + '</div><span class="dob-inline-badge">📅 ' + getFullDOB(r) + '</span></div><span class="gov-pill">' + (r.GovName || "-") + '</span></div><div class="res-info-grid"><div class="info-chip c-amber">💳 البطاقة التموينية: <strong>' + (r.PER_FAMNO || "-") + '</strong></div><div class="info-chip c-violet">🆔 رقم الناخب: <strong>' + (r.PER_ID || "-") + '</strong></div><div class="info-chip c-emerald full">🏫 مركز التسجيل / التموين: <strong>' + (r.VRC_NAME_AR || "-") + ' (رقم: ' + (r.VRC_ID || "-") + ')</strong></div><div class="info-chip c-cyan full">📍 العنوان: <strong>' + getExactAddress(r) + '</strong></div></div>';
-
-      const actRow = document.createElement("div");
-      actRow.className = "card-actions-bar";
-
-      const detBtn = document.createElement("button");
-      detBtn.className = "btn-show-fam";
-      detBtn.textContent = "عرض التفاصيل (" + (r.FAM_COUNT || "العائلة") + ")";
-      detBtn.onclick = function() { openFamilyTable(idx); };
-
-      const copyBtn = document.createElement("button");
-      copyBtn.className = "btn-copy-card";
-      copyBtn.textContent = "📋 نسخ";
-      copyBtn.onclick = function() { copyPersonCard(idx); };
-
-      const shareBtn = document.createElement("button");
-      shareBtn.className = "btn-share-card";
-      shareBtn.textContent = "📤 مشاركة";
-      shareBtn.onclick = function() { sharePersonCard(idx); };
-
-      actRow.append(detBtn, copyBtn, shareBtn);
-      card.appendChild(actRow);
-      list.appendChild(card);
-    });
-    goScreen(2);
-  } catch (err) {
-    alert(err.message);
-  } finally {
-    btn.textContent = "🔍 موافق (بحث)";
-    btn.disabled = false;
-  }
+  return "https://t.me" + v;
 }
-
-function showMemberSummary(r) {
-  document.getElementById("detPersonTitle").textContent = getFullName(r);
-  const box = document.getElementById("detSummaryBox");
-  box.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "det-summary";
-  [
-    { label: "👤 الاسم الثلاثي الكامل", val: getFullName(r), full: false },
-    { label: "📅 المواليد (يوم / شهر / سنة)", val: getFullDOB(r), full: false },
-    { label: "🏫 مركز التسجيل / التموين (الاسم والرقم والعنوان)", val: (r.VRC_NAME_AR || "-") + " (رقم: " + (r.VRC_ID || "-") + ")" + (r.VRC_ADDRESS ? (" — " + r.VRC_ADDRESS) : ""), full: true, cls: "highlight-reg" },
-    { label: "🗳️ مركز الاقتراع (الاسم والرقم والعنوان)", val: (r.PC_NAME || "-") + " (رقم: " + (r.PCNO || "-") + ")" + (r.PC_ADDRESS ? (" — " + r.PC_ADDRESS) : ""), full: true, cls: "highlight-poll" },
-    { label: "📍 العنوان السكني الدقيق", val: getExactAddress(r), full: true, cls: "highlight-addr" },
-    { label: "💳 رقم البطاقة التموينية", val: r.PER_FAMNO || "-" },
-    { label: "🆔 رقم الناخب", val: r.PER_ID || "-" },
-    { label: "🔢 المحطة والتسلسل", val: "محطة " + (r.PSNO || "-") + " / تسلسل " + (r.VoterSEQ || "-") },
-    { label: "📋 حالة التسجيل والبطاقة", val: (r.Rigestered_Case || "-") + " | " + (r.VoterCard_Status || "-"), full: false }
-  ].forEach(function(f) {
-    const d = document.createElement("div");
-    d.className = "det-box-item" + (f.full ? " full" : "") + (f.cls ? (" " + f.cls) : "");
-    d.innerHTML = "<small>" + f.label + "</small><strong>" + f.val + "</strong>";
-    wrap.appendChild(d);
-  });
-  box.appendChild(wrap);
-}
-
-function selectFamilyMember(mIdx) {
-  const m = window.famMembersList[mIdx];
-  if (!m) return;
-  showMemberSummary(m);
-  document.querySelectorAll("#famTableBody tr").forEach(function(tr, i) { tr.classList.toggle("active-row", i === mIdx); });
-  window.scrollTo(0, 0);
-}
-
-async function openFamilyTable(idx) {
-  const r = window.lastRows[idx];
-  goScreen(3);
-  showMemberSummary(r);
-  const thead = document.getElementById("famTableHead"), tbody = document.getElementById("famTableBody");
-  thead.innerHTML = "";
-  tbody.innerHTML = '<tr><td style="text-align:center;padding:20px;">جاري جلب بيانات أفراد العائلة...</td></tr>';
-
-  const members = await dbQuery("SELECT p.*, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE p.PER_FAMNO = ? AND p.VRC_ID = ? ORDER BY p.PER_DOB ASC", [r.PER_FAMNO, r.VRC_ID]);
-  window.famMembersList = members;
-  if (!members.length) { tbody.innerHTML = '<tr><td>لا توجد بيانات</td></tr>'; return; }
-
-  const cols = [
-    {title:"عرض", fn:(m,i)=>{const b=document.createElement("button");b.className="btn-tbl-view";b.textContent="عرض";b.onclick=()=>selectFamilyMember(i);return b;}},
-    {title:"ت", fn:(m,i)=>i+1},
-    {title:"رقم الناخب", fn:m=>m.PER_ID||"-"},
-    {title:"الاسم الثلاثي", fn:m=>getFullName(m)},
-    {title:"المواليد (يوم/شهر/سنة)", fn:m=>getFullDOB(m)},
-    {title:"رقم البطاقة التموينية", fn:m=>m.PER_FAMNO||"-"},
-    {title:"المحافظة", fn:m=>m.GovName||"-"},
-    {title:"القضاء", fn:m=>m.VRC_DISTRICT_Name||"-"},
-    {title:"الناحية", fn:m=>m.VRC_SUBDISTRICT_Name||"-"},
-    {title:"اسم مركز التسجيل", fn:m=>m.VRC_NAME_AR||"-"},
-    {title:"رقم مركز التسجيل", fn:m=>m.VRC_ID||"-"},
-    {title:"عنوان مركز التسجيل", fn:m=>m.VRC_ADDRESS||"-"},
-    {title:"اسم مركز الاقتراع", fn:m=>m.PC_NAME||"-"},
-    {title:"رقم مركز الاقتراع", fn:m=>m.PCNO||"-"},
-    {title:"عنوان مركز الاقتراع", fn:m=>m.PC_ADDRESS||"-"},
-    {title:"رقم المحطة", fn:m=>m.PSNO||"-"},
-    {title:"التسلسل", fn:m=>m.VoterSEQ||"-"},
-    {title:"العنوان السكني", fn:m=>getExactAddress(m)},
-    {title:"حالة التسجيل", fn:m=>m.Rigestered_Case||"-"},
-    {title:"حالة البطاقة", fn:m=>m.VoterCard_Status||"-"}
-  ];
-
-  const headTr = document.createElement("tr");
-  headTr.innerHTML = cols.map(c => "<th>" + c.title + "</th>").join("");
-  thead.appendChild(headTr);
-
-  tbody.innerHTML = "";
-  members.forEach(function(m, i) {
-    const tr = document.createElement("tr");
-    if (String(m.PER_ID) === String(r.PER_ID)) tr.className = "active-row";
-    cols.forEach(function(c) {
-      const td = document.createElement("td");
-      const v = c.fn(m, i);
-      if (v instanceof HTMLElement) td.appendChild(v);
-      else td.textContent = v;
-      tr.appendChild(td);
-    });
-    tbody.appendChild(tr);
-  });
-}
-
-window.onload = function() {
-  playSplashEnter();
-  document.getElementById("searchCounter").textContent = "عمليات البحث: " + SEARCH_COUNT;
-  renderGovGrid();
-  applyGlobalConfig();
-  checkActivationState();
-  syncConfigFromServer();
-  initVRCList();
-  setInterval(syncConfigFromServer, 5000);
-};
-</script>
-</body>
-</html>
