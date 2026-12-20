@@ -250,8 +250,7 @@ window.famMembersList = [];
 let REAL_DB_GOVS = [];
 let AUDIO_CTX = null;
 
-// فتح قفل الصوت عند أول لمسة لشاشة الأندرويد WebView
-document.addEventListener("touchstart", function() {
+function unlockAudio() {
   try {
     if (!AUDIO_CTX) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -259,52 +258,48 @@ document.addEventListener("touchstart", function() {
     }
     if (AUDIO_CTX && AUDIO_CTX.state === "suspended") AUDIO_CTX.resume();
   } catch (e) {}
-}, { passive: true });
+}
+document.addEventListener("touchstart", unlockAudio, { passive: true });
+document.addEventListener("click", unlockAudio, { passive: true });
 
 function triggerFeedback(type) {
   try {
-    if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
-      window.AndroidBridge.vibrate(type === "success" ? 80 : 35);
-    } else if (navigator.vibrate) {
-      if (type === "tap") navigator.vibrate(40);
-      else if (type === "success") navigator.vibrate([60, 40, 80]);
-      else if (type === "splash") navigator.vibrate([50, 40, 50, 40, 100]);
+    if (navigator.vibrate) {
+      if (type === "tap") navigator.vibrate(45);
+      else if (type === "success") navigator.vibrate([70, 40, 100]);
+      else if (type === "splash") navigator.vibrate([60, 40, 60, 40, 120]);
     }
   } catch (e) {}
 
   try {
-    if (!AUDIO_CTX) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) AUDIO_CTX = new Ctx();
-    }
+    unlockAudio();
     if (!AUDIO_CTX) return;
-    if (AUDIO_CTX.state === "suspended") AUDIO_CTX.resume();
-
     const osc = AUDIO_CTX.createOscillator();
     const gain = AUDIO_CTX.createGain();
-    osc.type = "sine";
+    osc.type = "triangle";
     osc.connect(gain);
     gain.connect(AUDIO_CTX.destination);
 
     const now = AUDIO_CTX.currentTime;
     if (type === "tap") {
-      osc.frequency.setValueAtTime(600, now);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.frequency.setValueAtTime(660, now);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
       osc.start(now);
-      osc.stop(now + 0.08);
+      osc.stop(now + 0.09);
     } else if (type === "success") {
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(920, now + 0.22);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
       osc.start(now);
-      osc.stop(now + 0.24);
+      osc.stop(now + 0.28);
     } else if (type === "splash") {
-      osc.frequency.setValueAtTime(350, now);
-      osc.frequency.exponentialRampToValueAtTime(780, now + 0.45);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.frequency.setValueAtTime(380, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.45);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.48);
       osc.start(now);
       osc.stop(now + 0.48);
     }
@@ -521,7 +516,10 @@ async function activateApp() {
   initDB();
 }
 async function dbQuery(sql, params) {
-  if (window.AndroidBridge) return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
+  if (window.AndroidBridge) {
+    const strParams = (params || []).map(p => String(p));
+    return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(strParams)));
+  }
   return [];
 }
 
@@ -574,7 +572,6 @@ function resetAllFields() {
   selectGov("", "بحث عام في كافة المحافظات", null, null);
 }
 
-// توليد احتمالات الكلمة العربية (أ/إ/آ/ا ، ة/هـ ، ى/ي) دون أي دوال SQL معقدة
 function buildArabicVariants(word) {
   const base = (word || "").trim();
   if (!base) return [];
@@ -628,6 +625,10 @@ async function searchNow() {
   const vrcTxt = document.getElementById("vrcSearch").value.trim();
   if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم أو رقم الناخب أو العائلة");
 
+  if (window.AndroidBridge && window.AndroidBridge.isDbReady && !window.AndroidBridge.isDbReady()) {
+    return alert("يرجى الانتظار ثوانٍ قليلة حتى يكتمل فك قاعدة البيانات (100%)");
+  }
+
   triggerFeedback("tap");
   const t0 = performance.now();
 
@@ -675,7 +676,8 @@ async function searchNow() {
     else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
   }
 
-  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
+  // استعلام سريع مباشر يستفيد من فهارس ok.db دون أي تبطيء
+  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " LIMIT 60";
 
   const rows = await dbQuery(sql, params);
   const elapsedSec = ((performance.now() - t0) / 1000).toFixed(3);
