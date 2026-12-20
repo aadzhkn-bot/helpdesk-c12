@@ -24,7 +24,6 @@ jobs:
 
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-
       - name: Prepare & Compress Offline Database
         run: |
           mkdir -p app/src/main/assets/www
@@ -66,7 +65,6 @@ jobs:
           ls -lh app/src/main/assets/
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Write Java Bridge & Build APK
         run: |
           python3 - << 'PYEOF'
@@ -134,6 +132,7 @@ jobs:
               '<?xml version="1.0" encoding="utf-8"?>',
               f'<manifest xmlns:android="{ns}">',
               '  <uses-permission android:name="android.permission.INTERNET" />',
+              '  <uses-permission android:name="android.permission.VIBRATE" />',
               '  <application android:label="علوشي - الناخب C12" android:icon="@mipmap/ic_launcher" android:usesCleartextTraffic="true" android:largeHeap="true" android:theme="@android:style/Theme.NoTitleBar">',
               '    <activity android:name=".MainActivity" android:exported="true">',
               '      <intent-filter>',
@@ -297,7 +296,6 @@ jobs:
           with open("app/src/main/java/com/code12/helpdesk/MainActivity.java", "w", encoding="utf-8") as f:
               f.write("\n".join(java_lines) + "\n")
           PYEOF
-
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           gradle wrapper --gradle-version 8.5
           ./gradlew assembleDebug --no-daemon
