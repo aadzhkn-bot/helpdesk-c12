@@ -212,7 +212,7 @@ async function verifyWithServer(code) {
     const r = await fetch(SERVER + "/api/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME })
+      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME, app: "voter" })
     });
     return await r.json();
   } catch (e) {
