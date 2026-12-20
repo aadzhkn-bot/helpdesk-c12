@@ -31,7 +31,36 @@ jobs:
           cp index.html app/src/main/assets/www/index.html
           gh release download v1.0 -p "ok.db.xz" -D /tmp/
           xz -d /tmp/ok.db.xz
-          sqlite3 /tmp/ok.db "PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; CREATE TABLE PersonHD_New AS SELECT PER_ID,PER_FIRST,PER_FATHER,PER_GRAND,PER_FOURTH,PER_SURNAME,PER_BIRTH,PER_DOB,PER_FAMNO,GOV_MOT_ID,VRC_ID,PCNO,PSNO,VoterSEQ,MAH,ZUQ,DAR,Rigestered_CaseID,VoterCard_StatusID FROM PersonHD; DROP TABLE PersonHD; ALTER TABLE PersonHD_New RENAME TO PersonHD; CREATE INDEX idx_per_id ON PersonHD(PER_ID); CREATE INDEX idx_per_fam ON PersonHD(PER_FAMNO,VRC_ID); CREATE INDEX idx_per_name ON PersonHD(PER_FIRST,PER_FATHER,PER_GRAND); CREATE INDEX idx_per_vrc ON PersonHD(VRC_ID); CREATE INDEX idx_per_gov ON PersonHD(GOV_MOT_ID); VACUUM;"
+          python3 - << 'DBOPT'
+          import sqlite3
+          conn = sqlite3.connect("/tmp/ok.db")
+          cur = conn.cursor()
+          cur.execute("PRAGMA journal_mode=OFF;")
+          cur.execute("PRAGMA synchronous=OFF;")
+          want = {
+              "PER_ID","PER_FIRST","PER_FATHER","PER_GRAND","PER_FOURTH","PER_SURNAME",
+              "PER_BIRTH","PER_DOB","PER_FAMNO","GOV_MOT_ID","VRC_ID","PCNO",
+              "PSNO","VoterSEQ","MAH","ZUQ","DAR","Rigestered_CaseID","VoterCard_StatusID"
+          }
+          cur.execute("PRAGMA table_info(PersonHD)")
+          existing = [r[1] for r in cur.fetchall() if r[1] in want]
+          cols_sql = ",".join(f'"{c}"' for c in existing)
+          cur.execute(f"CREATE TABLE PersonHD_New AS SELECT {cols_sql} FROM PersonHD;")
+          cur.execute("DROP TABLE PersonHD;")
+          cur.execute("ALTER TABLE PersonHD_New RENAME TO PersonHD;")
+          for idx_name, idx_cols in [
+              ("idx_per_id", ["PER_ID"]),
+              ("idx_per_fam", ["PER_FAMNO", "VRC_ID"]),
+              ("idx_per_name", ["PER_FIRST", "PER_FATHER", "PER_GRAND"]),
+              ("idx_per_vrc", ["VRC_ID"]),
+              ("idx_per_gov", ["GOV_MOT_ID"])
+          ]:
+              if all(c in existing for c in idx_cols):
+                  cur.execute(f'CREATE INDEX {idx_name} ON PersonHD({",".join(idx_cols)});')
+          conn.commit()
+          cur.execute("VACUUM;")
+          conn.close()
+          DBOPT
           gzip -3 /tmp/ok.db
           split -b 1000M -d -a 1 /tmp/ok.db.gz app/src/main/assets/ok.db.gz.part
           ls -lh app/src/main/assets/
