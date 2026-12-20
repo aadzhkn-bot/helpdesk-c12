@@ -6,72 +6,177 @@
 <title>علوشي - بوابة الاستعلام</title>
 <style>
   * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-  html, body { overflow-x: hidden; width: 100%; margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 30px; }
-  .ticker-wrap { background: #0b132b; padding: 7px 0; overflow: hidden; white-space: nowrap; border-bottom: 2px solid #38bdf8; }
+  html, body {
+    width: 100%; height: 100vh; margin: 0; padding: 0;
+    background: #f1f5f9; color: #0f172a;
+    overflow: hidden; position: fixed; inset: 0;
+    overscroll-behavior: none;
+  }
+  .app-shell {
+    width: 100%; height: 100vh; display: flex; flex-direction: column;
+    overflow: hidden; touch-action: none;
+  }
+  .app-shell.scrollable {
+    overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding-bottom: 24px;
+  }
+  .ticker-wrap { background: #0b132b; padding: 6px 0; overflow: hidden; white-space: nowrap; border-bottom: 2px solid #38bdf8; flex-shrink: 0; }
   .ticker-line { display: inline-flex; align-items: center; gap: 8px; padding-right: 100%; animation: scrollLeftToRight 16s linear infinite; font-size: 13px; font-weight: bold; color: #fff; }
   .ticker-badge { background: #0284c7; color: #fff; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; border: 1px solid #38bdf8; }
   @keyframes scrollLeftToRight { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-  header { background: linear-gradient(135deg, #0052d4 0%, #2563eb 60%, #1d4ed8 100%); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28); }
-  .brand-right { display: flex; align-items: center; gap: 9px; }
-  .logo-box { min-width: 44px; height: 42px; padding: 0 8px; border-radius: 13px; background: #0b132b; border: 2px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #38bdf8; flex-shrink: 0; }
-  .header-title { font-size: 19px; font-weight: bold; color: #fff; margin: 0; }
-  .header-badge { background: rgba(255, 255, 255, 0.22); color: #fde047; padding: 3px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; }
+  header { background: linear-gradient(135deg, #0052d4 0%, #2563eb 60%, #1d4ed8 100%); color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28); flex-shrink: 0; }
+  .brand-right { display: flex; align-items: center; gap: 8px; }
+  .logo-box { min-width: 42px; height: 38px; padding: 0 8px; border-radius: 12px; background: #0b132b; border: 2px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #38bdf8; flex-shrink: 0; }
+  .header-title { font-size: 18px; font-weight: bold; color: #fff; margin: 0; }
+  .header-badge { background: rgba(255, 255, 255, 0.22); color: #fde047; padding: 3px 9px; border-radius: 14px; font-size: 11px; font-weight: bold; }
   .header-btns { display: flex; gap: 6px; }
-  .btn-top-contact { background: #10b981; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-  .btn-top-lock { background: #e11d48; color: #fff; border: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .container { padding: 14px; max-width: 650px; margin: auto; overflow-x: hidden; }
+  .btn-top-contact { background: #10b981; color: #fff; text-decoration: none; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  .btn-top-lock { background: #e11d48; color: #fff; border: none; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .splash-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #1e3a8a 0%, #0b132b 85%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; pointer-events: all;
+  }
+  .splash-parts {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 38px; font-weight: 900; color: #38bdf8;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.85);
+  }
+  .sp-part {
+    display: inline-block; padding: 10px 14px; border-radius: 16px;
+    background: #0b132b; border: 2.5px solid #38bdf8;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+  }
+  .splash-sub { margin-top: 16px; font-size: 14px; font-weight: bold; color: #fbbf24; letter-spacing: 0.5px; }
+
+  .assemble .sp-1 { animation: part1In 3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .assemble .sp-2 { animation: part2In 3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .assemble .sp-3 { animation: part3In 3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .assemble .splash-sub { animation: fadeText3s 3s ease forwards; }
+
+  @keyframes part1In {
+    0% { transform: translate(-140px, -120px) rotate(-45deg) scale(0.3); opacity: 0; }
+    65% { transform: translate(0, 0) rotate(0deg) scale(1.08); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes part2In {
+    0% { transform: translate(0, 150px) scale(0.2); opacity: 0; }
+    65% { transform: translate(0, 0) scale(1.08); opacity: 1; }
+    100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+  @keyframes part3In {
+    0% { transform: translate(140px, -120px) rotate(45deg) scale(0.3); opacity: 0; }
+    65% { transform: translate(0, 0) rotate(0deg) scale(1.08); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  }
+  @keyframes fadeText3s {
+    0%, 30% { opacity: 0; transform: translateY(12px); }
+    70%, 100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .disassemble .sp-1 { animation: part1Out 3s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+  .disassemble .sp-2 { animation: part2Out 3s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+  .disassemble .sp-3 { animation: part3Out 3s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+  .disassemble .splash-sub { animation: fadeOutText3s 3s ease forwards; }
+
+  @keyframes part1Out {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(-160px, -140px) rotate(-60deg) scale(0.2); opacity: 0; }
+  }
+  @keyframes part2Out {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(0, 170px) rotate(25deg) scale(0.2); opacity: 0; }
+  }
+  @keyframes part3Out {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(160px, -140px) rotate(60deg) scale(0.2); opacity: 0; }
+  }
+  @keyframes fadeOutText3s {
+    0% { opacity: 1; }
+    70%, 100% { opacity: 0; }
+  }
+
   .lock-screen { position: fixed; inset: 0; background: radial-gradient(circle at top, #1e3a8a, #0b132b 80%); color: #fff; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .lock-box { background: rgba(15, 23, 42, 0.95); padding: 26px 20px; border-radius: 22px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.55); border: 1.5px solid rgba(56, 189, 248, 0.45); }
-  .lock-logo { min-width: 72px; height: 64px; padding: 0 14px; border-radius: 18px; margin: 0 auto 12px; background: #0b132b; border: 3px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.65); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #38bdf8; }
-  .lock-box h2 { margin: 0 0 6px; color: #fbbf24; font-size: 21px; }
-  .lock-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; }
-  .lock-box input { width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #334155; background: #0b132b; color: #fff; text-align: center; font-size: 17px; font-weight: bold; margin-bottom: 12px; outline: none; }
-  .btn-act { width: 100%; padding: 13px; border-radius: 12px; border: none; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-  .btn-contact-lock { display: inline-block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 12px; background: #059669; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
-  .lock-msg { color: #fda4af; font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .search-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
-  .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; font-size: 14px; font-weight: bold; color: #1d4ed8; }
-  .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .input-pill { width: 100%; padding: 13px 16px; border: 1.5px solid #cbd5e1; border-radius: 25px; font-size: 15px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 10px; text-align: center; font-weight: bold; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
-  .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 12px 10px; }
-  .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 9px; }
-  .btn-search-main { padding: 14px; border: none; border-radius: 25px; background: linear-gradient(135deg, #1d4ed8, #0052d4); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
-  .btn-search-clear { padding: 14px; border: none; border-radius: 25px; background: #e11d48; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
-  .gov-section-title { text-align: center; font-size: 14px; font-weight: bold; color: #1e293b; margin: 18px 0 12px; }
-  .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 13px 6px; border-radius: 25px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+  .lock-box { background: rgba(15, 23, 42, 0.95); padding: 24px 18px; border-radius: 22px; width: 100%; max-width: 390px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.55); border: 1.5px solid rgba(56, 189, 248, 0.45); }
+  .lock-logo { min-width: 72px; height: 62px; padding: 0 14px; border-radius: 18px; margin: 0 auto 12px; background: #0b132b; border: 3px solid #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.65); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: #38bdf8; }
+  .lock-box h2 { margin: 0 0 6px; color: #fbbf24; font-size: 20px; }
+  .lock-box p { font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
+  .lock-box input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #334155; background: #0b132b; color: #fff; text-align: center; font-size: 17px; font-weight: bold; margin-bottom: 11px; outline: none; }
+  .btn-act { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  .btn-contact-lock { display: inline-block; width: 100%; margin-top: 9px; padding: 10px; border-radius: 12px; background: #059669; color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
+  .lock-msg { color: #fda4af; font-size: 13px; margin-top: 9px; min-height: 18px; }
+
+  .container { flex: 1; padding: 10px 12px; max-width: 650px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .container.scrollable-box { display: block; overflow: visible; }
+  .search-card { background: #fff; border-radius: 20px; padding: 13px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0; }
+  .scope-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-size: 13px; font-weight: bold; color: #1d4ed8; }
+  .btn-reset-gov { background: #fee2e2; color: #e11d48; border: none; padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .input-pill { width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 25px; font-size: 14px; background: #f8fafc; color: #0f172a; outline: none; margin-bottom: 8px; text-align: center; font-weight: bold; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+  .row-2 .input-pill { margin-bottom: 0; font-size: 13px; padding: 10px 8px; }
+  .action-row { display: grid; grid-template-columns: 2.2fr 1fr; gap: 8px; }
+  .btn-search-main { padding: 11px; border: none; border-radius: 25px; background: linear-gradient(135deg, #1d4ed8, #0052d4); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .btn-search-clear { padding: 11px; border: none; border-radius: 25px; background: #e11d48; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
+
+  .gov-section-title { text-align: center; font-size: 13px; font-weight: bold; color: #1e293b; margin: 8px 0 6px; }
+  .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 9px 4px; border-radius: 22px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.15s; }
   .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; }
   .gov-btn.span-full { grid-column: 1 / -1; }
+
+  #screen1 { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
   #screen2, #screen3 { display: none; }
-  .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 11px 14px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
-  .btn-new-search { background: #e11d48; color: #fff; border: none; padding: 9px 16px; border-radius: 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .top-nav-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 13px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+  .btn-new-search { background: #e11d48; color: #fff; border: none; padding: 8px 14px; border-radius: 13px; font-size: 13px; font-weight: bold; cursor: pointer; }
   .count-pill { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; color: #0b132b; }
-  .res-card { background: #fff; border-radius: 20px; padding: 15px; margin-bottom: 13px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07); border-right: 5px solid #0052d4; }
-  .res-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-  .res-fullname { font-size: 17px; font-weight: bold; color: #0b132b; }
-  .gov-pill { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: bold; }
-  .res-info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 14px; color: #334155; background: #f8fafc; padding: 10px 12px; border-radius: 13px; margin-bottom: 12px; }
+
+  .res-card { background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07); border-right: 5px solid #0052d4; }
+  .res-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; }
+  .res-fullname { font-size: 16px; font-weight: bold; color: #0b132b; }
+  .gov-pill { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; }
+  .res-info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13.5px; color: #334155; background: #f8fafc; padding: 9px 11px; border-radius: 12px; margin-bottom: 10px; }
   .res-info-box .full-line { grid-column: 1 / -1; }
-  .btn-show-fam { width: 100%; padding: 12px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0052d4, #1d4ed8); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
-  .det-summary { background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 14px; }
+  .btn-show-fam { width: 100%; padding: 11px; border: none; border-radius: 13px; background: linear-gradient(135deg, #0052d4, #1d4ed8); color: #fff; font-size: 14.5px; font-weight: bold; cursor: pointer; }
+
+  .det-summary { background: #fff; border-radius: 16px; padding: 13px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px; }
   .det-summary .full { grid-column: 1 / -1; }
-  .det-summary small { display: block; color: #64748b; font-size: 12px; }
+  .det-summary small { display: block; color: #64748b; font-size: 11.5px; }
   .det-summary strong { color: #0b132b; }
-  .table-hint { font-size: 13px; color: #0052d4; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 16px; border: 2px solid #38bdf8; }
-  table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 15px; text-align: right; }
-  table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 14px 12px; white-space: nowrap; font-weight: bold; }
-  table.fam-table td { padding: 13px 12px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: bold; }
+  .table-hint { font-size: 12.5px; color: #0052d4; font-weight: bold; margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 15px; border: 2px solid #38bdf8; }
+  table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14.5px; text-align: right; }
+  table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 12px 11px; white-space: nowrap; font-weight: bold; }
+  table.fam-table td { padding: 11px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: bold; }
   table.fam-table tr:nth-child(even) td { background: #eff6ff; }
   table.fam-table tr.active-row td { background: #fef3c7 !important; }
-  .btn-tbl-view { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; padding: 7px 15px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .btn-tbl-view { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; padding: 6px 14px; border-radius: 9px; font-size: 13.5px; font-weight: bold; cursor: pointer; }
   .st-ok { color: #059669; } .st-no { color: #e11d48; }
-  .footer-badge { text-align: center; margin-top: 22px; }
-  .footer-badge span { background: #fff; padding: 6px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #0b132b; }
+  .footer-badge { text-align: center; margin-top: 6px; flex-shrink: 0; }
+  .footer-badge span { background: #fff; padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; color: #0b132b; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
 </style>
 </head>
 <body>
+<div class="splash-overlay assemble" id="splashOverlay">
+  <div class="splash-parts" dir="ltr">
+    <span class="sp-part sp-1" id="spPart1">CO</span>
+    <span class="sp-part sp-2" id="spPart2">DE</span>
+    <span class="sp-part sp-3" id="spPart3">12</span>
+  </div>
+  <div class="splash-sub" id="splashText">شركة CODE 12 للبرمجيات</div>
+</div>
+
+<div id="dbProgressBox" style="display:none; position:fixed; inset:0; z-index:9500; background:rgba(11,19,43,0.95); color:#fff; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+  <div style="background:#1e293b; border:2px solid #38bdf8; border-radius:20px; padding:22px; width:100%; max-width:340px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
+    <div style="font-size:16px; font-weight:bold; color:#fbbf24; margin-bottom:10px;">جاري فك وتجهيز قاعدة البيانات...</div>
+    <div id="dbPctText" style="font-size:28px; font-weight:900; color:#38bdf8; margin-bottom:12px;">0%</div>
+    <div style="width:100%; height:12px; background:#0b132b; border-radius:10px; overflow:hidden; border:1px solid #334155;">
+      <div id="dbPctBar" style="width:0%; height:100%; background:linear-gradient(90deg,#0284c7,#38bdf8,#4ade80); transition:width 0.15s linear;"></div>
+    </div>
+    <div style="font-size:12px; color:#cbd5e1; margin-top:10px;">يرجى الانتظار ثوانٍ معدودة...</div>
+  </div>
+</div>
+
 <div class="lock-screen" id="lockScreen">
   <div class="lock-box">
     <div class="lock-logo" id="lockLogo">C12</div>
@@ -83,166 +188,339 @@
     <div class="lock-msg" id="lockMsg"></div>
   </div>
 </div>
-<div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="tickerLogo">C12</span><span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span></div></div>
-<header>
-  <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">أوفلاين (شامل)</span></div>
-  <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a><button class="btn-top-lock" onclick="lockNow()">خروج</button></div>
-</header>
-<div class="container">
-  <div id="screen1">
-    <div class="search-card">
-      <div class="scope-bar"><span id="govScopeLabel">بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
-      <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
-      <input type="number" class="input-pill" id="voterId" placeholder="رقم الناخب">
-      <div class="row-2"><input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة"><input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين"></div>
-      <datalist id="vrcList"></datalist>
-      <div class="action-row"><button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button><button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button></div>
+
+<div class="app-shell" id="appShell">
+  <div class="ticker-wrap"><div class="ticker-line"><span class="ticker-badge" id="tickerLogo">C12</span><span id="adTicker">تم تصميم التطبيق بواسطة شركة CODE 12 للبرمجيات - المهندس علوشي</span></div></div>
+  <header>
+    <div class="brand-right"><div class="logo-box" id="appLogo">C12</div><h1 class="header-title" id="appTitle">علوشي</h1><span class="header-badge" id="modeBadge">أوفلاين (شامل)</span></div>
+    <div class="header-btns"><a class="btn-top-contact" id="mainContactBtn" href="https://t.me" target="_blank">تواصل</a><button class="btn-top-lock" onclick="lockNow()">خروج</button></div>
+  </header>
+
+  <div class="container" id="mainContainer">
+    <div id="screen1">
+      <div class="search-card">
+        <div class="scope-bar"><span id="govScopeLabel">بحث عام في كافة المحافظات</span><button class="btn-reset-gov" id="clearGovBtn" style="display:none;" onclick="selectGov('', 'بحث عام في كافة المحافظات', null)">إلغاء المحافظة ×</button></div>
+        <input type="text" class="input-pill" id="fullName" placeholder="اكتب اسم الفرد أو الاسم الثلاثي...">
+        <input type="number" class="input-pill" id="voterId" placeholder="رقم الناخب">
+        <div class="row-2"><input type="number" class="input-pill" id="famNo" placeholder="رقم العائلة"><input type="text" class="input-pill" id="vrcSearch" list="vrcList" placeholder="رقم مركز التموين"></div>
+        <datalist id="vrcList"></datalist>
+        <div class="action-row"><button class="btn-search-main" onclick="searchNow()">موافق (بحث)</button><button class="btn-search-clear" onclick="resetAllFields()">بحث جديد</button></div>
+      </div>
+      <div>
+        <div class="gov-section-title">يرجى اختيار المحافظة أو البحث العام مباشرة</div>
+        <div class="gov-grid" id="govGrid"></div>
+      </div>
+      <div class="footer-badge"><span id="footerBrandText">CODE 12</span></div>
     </div>
-    <div class="gov-section-title">يرجى اختيار المحافظة أو البحث العام مباشرة</div>
-    <div class="gov-grid" id="govGrid"></div>
+
+    <div id="screen2">
+      <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(1)">بحث جديد</button><div class="count-pill"><span id="resCountText">(0) نتيجة</span><div class="logo-box" id="resLogoBadge" style="min-width:34px;height:30px;font-size:11px;border-radius:10px;">C12</div></div></div>
+      <div id="resultsList"></div>
+    </div>
+
+    <div id="screen3">
+      <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button><strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong></div>
+      <div id="detSummaryBox"></div>
+      <div class="table-hint"><span>جدول أفراد العائلة بالكامل</span><span>اسحب يميناً ويساراً ⇄</span></div>
+      <div class="table-scroll-wrap"><table class="fam-table"><thead><tr><th>عرض</th><th>ت</th><th>الاسم الكامل</th><th>المواليد</th><th>رقم الناخب</th><th>مركز التموين</th><th>حالة البطاقة</th></tr></thead><tbody id="famTableBody"></tbody></table></div>
+    </div>
   </div>
-  <div id="screen2">
-    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(1)">بحث جديد</button><div class="count-pill"><span id="resCountText">(0) نتيجة</span><div class="logo-box" style="min-width:34px;height:30px;font-size:11px;border-radius:10px;">C12</div></div></div>
-    <div id="resultsList"></div>
-  </div>
-  <div id="screen3">
-    <div class="top-nav-bar"><button class="btn-new-search" onclick="goScreen(2)">رجوع للنتائج</button><strong id="detPersonTitle" style="color:#0052d4;font-size:15px;">تفاصيل العائلة</strong></div>
-    <div id="detSummaryBox"></div>
-    <div class="table-hint"><span>جدول أفراد العائلة بالكامل</span><span>اسحب يميناً ويساراً ⇄</span></div>
-    <div class="table-scroll-wrap"><table class="fam-table"><thead><tr><th>عرض</th><th>ت</th><th>الاسم الكامل</th><th>المواليد</th><th>رقم الناخب</th><th>مركز التموين</th><th>حالة البطاقة</th></tr></thead><tbody id="famTableBody"></tbody></table></div>
-  </div>
-  <div class="footer-badge"><span>CODE 12</span></div>
 </div>
 <script>
-const SERVER = "https://helpdesk." + "aadzhkn.workers.dev";
-let DEV_ID = localStorage.getItem("devId") || ("DEV-" + Math.random().toString(36).substring(2,12));
-localStorage.setItem("devId", DEV_ID);
+const CLOUD_SYNC_URL = atob("aHR0cHM6Ly9hbG9zaHRlLXN5c3RlbS5hYWR6aGtuLndvcmtlcnMuZGV2");
+let DEV_ID = localStorage.getItem("app_unique_device_id") || ("DEV-" + Math.random().toString(36).substring(2, 8).toUpperCase());
+localStorage.setItem("app_unique_device_id", DEV_ID);
 let DEV_NAME = "Android Device";
 let SELECTED_GOV = "";
+let SELECTED_GOV_FILTER = null;
 window.famMembersList = [];
+let REAL_DB_GOVS = [];
 
-const ORDERED_GOVS = [
-  {id: "24", name: "مثنى"}, {id: "25", name: "نجف"}, {id: "13", name: "نينوى"},
-  {id: "28", name: "ميسان"}, {id: "11", name: "اربيل"}, {id: "16", name: "دهوك"},
-  {id: "21", name: "ديالى"}, {id: "14", name: "كركوك"}, {id: "15", name: "سليمانية"},
-  {id: "27", name: "كربلاء"}, {id: "18", name: "صلاح الدين"}, {id: "26", name: "قادسية"},
-  {id: "23", name: "بابل"}, {id: "22", name: "بغداد"}, {id: "31", name: "واسط"},
-  {id: "18", name: "بلد"}, {id: "32", name: "بصرة"}, {id: "33", name: "ذي قار"},
-  {id: "19", name: "الانبار", full: true}
+const IMAGE_ORDER_19 = [
+  "مثنى", "نجف", "نينوى",
+  "ميسان", "اربيل", "دهوك",
+  "ديالى", "كركوك", "سليمانية",
+  "كربلاء", "صلاح الدين", "قادسية",
+  "بابل", "بغداد", "واسط",
+  "بلد", "بصرة", "ذي قار",
+  "الانبار"
 ];
 
-function drawGovButtons(list) {
+const MERGED_ORDER_18 = [
+  "مثنى", "نجف", "نينوى",
+  "ميسان", "اربيل", "دهوك",
+  "ديالى", "كركوك", "سليمانية",
+  "كربلاء", "صلاح الدين", "قادسية",
+  "بابل", "واسط", "بصرة",
+  "ذي قار", "الانبار",
+  "بغداد"
+];
+
+function normGov(s) {
+  return (s || "").replace(/[\u0622\u0623\u0625]/g, "ا").replace(/^ال/, "").replace(/\s+/g, "").trim();
+}
+
+function matchRealGov(displayName) {
+  const target = normGov(displayName);
+  if (!REAL_DB_GOVS || REAL_DB_GOVS.length === 0) return null;
+
+  let matches = REAL_DB_GOVS.filter(g => normGov(g.name) === target || normGov(g.name).includes(target));
+  if (matches.length > 0) {
+    return { govIds: matches.map(m => String(m.id)), districtName: "" };
+  }
+
+  if (target === "بلد") {
+    let salah = REAL_DB_GOVS.filter(g => normGov(g.name).includes("صلاحالدين") || normGov(g.name).includes("صلاح"));
+    if (salah.length > 0) {
+      return { govIds: salah.map(m => String(m.id)), districtName: "بلد" };
+    }
+  }
+  return null;
+}
+
+function buildGovButtons() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
-  list.forEach(function(g, idx) {
+  const hasBaladInDb = REAL_DB_GOVS.some(g => normGov(g.name).includes("بلد"));
+  const use19 = (REAL_DB_GOVS.length === 0) || hasBaladInDb;
+  const orderList = use19 ? IMAGE_ORDER_19 : MERGED_ORDER_18;
+
+  orderList.forEach(function(govName, idx) {
     const b = document.createElement("button");
-    const isLastOdd = (idx === list.length - 1) && (list.length % 3 === 1);
-    b.className = "gov-btn" + ((g.full || isLastOdd) ? " span-full" : "");
-    b.textContent = g.name;
-    b.onclick = function() { selectGov(String(g.id), "محافظة " + g.name, b); };
+    const isLastLong = (idx === orderList.length - 1);
+    b.className = "gov-btn" + (isLastLong ? " span-full" : "");
+    b.textContent = govName;
+    b.onclick = function() {
+      const real = matchRealGov(govName);
+      selectGov(govName, "محافظة " + govName, b, real);
+    };
     grid.appendChild(b);
   });
 }
 
-async function renderGovGrid() {
-  drawGovButtons(ORDERED_GOVS);
-  try {
-    const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD ORDER BY CAST(GovNo AS INTEGER) ASC");
-    if (dbGovs && dbGovs.length > 0) drawGovButtons(dbGovs);
-  } catch (e) {}
-}
-
-window.onDbProgress = function(pct) {
-  if (pct >= 100) initDB();
-};
-
-function selectGov(id, label, btnEl) {
-  SELECTED_GOV = id;
+function selectGov(name, label, btnEl, realFilter) {
+  SELECTED_GOV = name;
+  SELECTED_GOV_FILTER = realFilter || (name ? matchRealGov(name) : null);
   document.getElementById("govScopeLabel").textContent = label;
-  document.getElementById("modeBadge").textContent = id ? label : "أوفلاين (شامل)";
-  document.getElementById("clearGovBtn").style.display = id ? "inline-block" : "none";
+  document.getElementById("modeBadge").textContent = name ? label : "أوفلاين (شامل)";
+  document.getElementById("clearGovBtn").style.display = name ? "inline-block" : "none";
   document.querySelectorAll(".gov-btn").forEach(function(b) { b.classList.remove("active"); });
   if (btnEl) btnEl.classList.add("active");
 }
-
-function resetAllFields() {
-  document.getElementById("fullName").value = "";
-  document.getElementById("voterId").value = "";
-  document.getElementById("famNo").value = "";
-  document.getElementById("vrcSearch").value = "";
-  selectGov("", "بحث عام في كافة المحافظات", null);
-}
+document.addEventListener("touchmove", function(e) {
+  const shell = document.getElementById("appShell");
+  if (!shell.classList.contains("scrollable")) {
+    e.preventDefault();
+  }
+}, { passive: false });
 
 function goScreen(num) {
-  document.getElementById("screen1").style.display = num === 1 ? "block" : "none";
+  const shell = document.getElementById("appShell");
+  const cont = document.getElementById("mainContainer");
+  document.getElementById("screen1").style.display = num === 1 ? "flex" : "none";
   document.getElementById("screen2").style.display = num === 2 ? "block" : "none";
   document.getElementById("screen3").style.display = num === 3 ? "block" : "none";
-  window.scrollTo(0, 0);
+
+  if (num === 1) {
+    shell.classList.remove("scrollable");
+    cont.classList.remove("scrollable-box");
+    shell.scrollTop = 0;
+  } else {
+    shell.classList.add("scrollable");
+    cont.classList.add("scrollable-box");
+    shell.scrollTop = 0;
+  }
+}
+
+function playSplash(mode, callback) {
+  const ov = document.getElementById("splashOverlay");
+  const txt = document.getElementById("splashText");
+  ov.classList.remove("assemble", "disassemble");
+  void ov.offsetWidth;
+  if (mode === "assemble") {
+    txt.textContent = "جاري تجميع النظام - CODE 12";
+    ov.classList.add("assemble");
+  } else {
+    txt.textContent = "جاري إغلاق الجلسة - CODE 12";
+    ov.classList.add("disassemble");
+  }
+  ov.style.display = "flex";
+  setTimeout(function() {
+    ov.style.display = "none";
+    if (callback) callback();
+  }, 3000);
 }
 
 function lockNow() {
-  localStorage.removeItem("verifiedCode");
-  document.getElementById("lockScreen").style.display = "flex";
+  playSplash("disassemble", function() {
+    localStorage.removeItem("voter_activation_data");
+    document.getElementById("actCode").value = "";
+    document.getElementById("lockMsg").textContent = "";
+    document.getElementById("lockScreen").style.display = "flex";
+    goScreen(1);
+  });
 }
+
 function getDeviceInfo() {
   if (window.AndroidBridge) {
     if (window.AndroidBridge.getDeviceId) DEV_ID = window.AndroidBridge.getDeviceId() || DEV_ID;
     if (window.AndroidBridge.getDeviceName) DEV_NAME = window.AndroidBridge.getDeviceName() || DEV_NAME;
     if (window.AndroidBridge.isDbReady && window.AndroidBridge.isDbReady()) initDB();
   }
-  document.getElementById("devPreview").textContent = "الجهاز: " + DEV_NAME;
+  document.getElementById("devPreview").textContent = "الجهاز: " + DEV_NAME + " [" + DEV_ID + "]";
 }
 
-function applyRemoteBranding(res) {
-  if (res.title) document.getElementById("appTitle").textContent = res.title;
-  if (res.adText) document.getElementById("adTicker").textContent = res.adText;
-  if (res.contactUrl) {
-    document.getElementById("lockContactBtn").href = res.contactUrl;
-    document.getElementById("mainContactBtn").href = res.contactUrl;
+function applyRemoteBranding(cfg) {
+  if (!cfg) return;
+  if (cfg.appTitle) document.getElementById("appTitle").textContent = cfg.appTitle;
+  if (cfg.announcement) document.getElementById("adTicker").textContent = cfg.announcement;
+  if (cfg.footerText) document.getElementById("footerBrandText").textContent = cfg.footerText;
+  if (cfg.contactLink) {
+    document.getElementById("lockContactBtn").href = cfg.contactLink;
+    document.getElementById("mainContactBtn").href = cfg.contactLink;
   }
-  if (res.logoText) {
-    document.getElementById("appLogo").textContent = res.logoText;
-    document.getElementById("lockLogo").textContent = res.logoText;
-    document.getElementById("tickerLogo").textContent = res.logoText;
+  if (cfg.logoText) {
+    document.getElementById("appLogo").textContent = cfg.logoText;
+    document.getElementById("lockLogo").textContent = cfg.logoText;
+    document.getElementById("tickerLogo").textContent = cfg.logoText;
+    if (document.getElementById("resLogoBadge")) document.getElementById("resLogoBadge").textContent = cfg.logoText;
   }
 }
 
-async function verifyWithServer(code) {
+async function syncRemoteBrandingSilent() {
   try {
-    const r = await fetch(SERVER + "/api/verify", {
+    const res = await fetch(CLOUD_SYNC_URL + "/config?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.config) {
+        localStorage.setItem("voter_app_config", JSON.stringify(data.config));
+        applyRemoteBranding(data.config);
+      }
+    }
+  } catch (e) {}
+}
+
+async function reportVoterToCloud(codeStr) {
+  try {
+    await fetch(CLOUD_SYNC_URL + "/checkin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: code, deviceId: DEV_ID, deviceName: DEV_NAME, app: "voter" })
+      body: JSON.stringify({
+        code: codeStr,
+        deviceId: DEV_ID,
+        deviceName: DEV_NAME + " [" + DEV_ID + "]",
+        ip: ""
+      })
     });
-    return await r.json();
-  } catch (e) {
-    if (localStorage.getItem("verifiedCode") === code) return { ok: true };
-    return { ok: false, msg: "يرجى الاتصال بالإنترنت للتفعيل أول مرة" };
-  }
+  } catch (e) {}
 }
 
 async function activateApp() {
-  const code = document.getElementById("actCode").value.trim();
-  if (!code) return;
-  document.getElementById("lockMsg").textContent = "جاري التحقق...";
-  const res = await verifyWithServer(code);
-  if (res.ok) {
-    localStorage.setItem("verifiedCode", code);
-    applyRemoteBranding(res);
-    document.getElementById("lockScreen").style.display = "none";
-    initDB();
-  } else {
-    document.getElementById("lockMsg").textContent = res.msg;
+  const input = document.getElementById("actCode").value.trim().toUpperCase();
+  const msgEl = document.getElementById("lockMsg");
+  if (!input) {
+    msgEl.textContent = "أدخل كود التفعيل أولاً";
+    return;
   }
-}
+  msgEl.textContent = "جاري التحقق...";
 
+  let cfg = JSON.parse(localStorage.getItem("voter_app_config") || "null");
+  try {
+    const res = await fetch(CLOUD_SYNC_URL + "/config?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.config) {
+        cfg = data.config;
+        localStorage.setItem("voter_app_config", JSON.stringify(cfg));
+      }
+    }
+  } catch (e) {}
+
+  if (!cfg || !cfg.codes) {
+    const saved = JSON.parse(localStorage.getItem("voter_activation_data") || "null");
+    if (saved && saved.code === input && (!saved.expiresAt || Date.now() < saved.expiresAt)) {
+      applyRemoteBranding(cfg);
+      document.getElementById("lockScreen").style.display = "none";
+      initDB();
+      return;
+    }
+    msgEl.textContent = "يرجى الاتصال بالإنترنت للتفعيل أول مرة";
+    return;
+  }
+
+  if (cfg.isAppRunning === false) {
+    msgEl.textContent = "⛔ تم إيقاف التطبيق من قبل الإدارة";
+    return;
+  }
+
+  const matched = cfg.codes.find(c => c.code.toUpperCase() === input);
+  if (!matched) {
+    msgEl.textContent = "كود التفعيل غير صحيح";
+    return;
+  }
+  const isVoterCode = (matched.targetApp === "voter") || matched.code.toUpperCase().startsWith("VT-");
+  if (!isVoterCode) {
+    msgEl.textContent = "⛔ هذا الكود مخصص للنظام القديم ولا يعمل في تطبيق الناخب";
+    return;
+  }
+  if (matched.active === false) {
+    msgEl.textContent = "⛔ تم إيقاف هذا الكود من الإدارة";
+    return;
+  }
+  if (matched.deviceId && matched.deviceId !== DEV_ID) {
+    msgEl.textContent = "الكود مستخدم ومقفل على جهاز آخر";
+    return;
+  }
+
+  let durationMs = null;
+  if (matched.type === "daily") durationMs = 86400000;
+  else if (matched.type === "monthly") durationMs = 2592000000;
+  else if (matched.type === "yearly") durationMs = 31536000000;
+
+  localStorage.setItem("voter_activation_data", JSON.stringify({
+    code: matched.code,
+    expiresAt: durationMs ? (Date.now() + durationMs) : null
+  }));
+
+  applyRemoteBranding(cfg);
+  reportVoterToCloud(matched.code);
+  msgEl.textContent = "";
+  document.getElementById("lockScreen").style.display = "none";
+  initDB();
+}
 async function dbQuery(sql, params) {
   if (window.AndroidBridge) return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(params || [])));
   return [];
 }
 
+window.onDbProgress = function(pct) {
+  const box = document.getElementById("dbProgressBox");
+  const txt = document.getElementById("dbPctText");
+  const bar = document.getElementById("dbPctBar");
+  const p = Math.min(100, Math.max(0, Math.round(pct)));
+  if (p < 100) {
+    box.style.display = "flex";
+    txt.textContent = p + "%";
+    bar.style.width = p + "%";
+  } else {
+    txt.textContent = "100%";
+    bar.style.width = "100%";
+    setTimeout(function() {
+      box.style.display = "none";
+      initDB();
+    }, 300);
+  }
+};
+
 async function initDB() {
-  await renderGovGrid();
+  try {
+    const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD ORDER BY CAST(GovNo AS INTEGER) ASC");
+    if (dbGovs && dbGovs.length > 0) {
+      REAL_DB_GOVS = dbGovs;
+    }
+  } catch (e) {}
+  buildGovButtons();
+
   try {
     const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
     const dl = document.getElementById("vrcList");
@@ -254,6 +532,15 @@ async function initDB() {
     });
   } catch (e) {}
 }
+
+function resetAllFields() {
+  document.getElementById("fullName").value = "";
+  document.getElementById("voterId").value = "";
+  document.getElementById("famNo").value = "";
+  document.getElementById("vrcSearch").value = "";
+  selectGov("", "بحث عام في كافة المحافظات", null, null);
+}
+
 async function searchNow() {
   const nameTxt = document.getElementById("fullName").value.trim();
   const voterTxt = document.getElementById("voterId").value.trim();
@@ -261,11 +548,33 @@ async function searchNow() {
   const vrcTxt = document.getElementById("vrcSearch").value.trim();
   if (!nameTxt && !voterTxt && !famTxt && !vrcTxt) return alert("يرجى إدخال الاسم أو رقم الناخب أو العائلة");
 
+  if (SELECTED_GOV && REAL_DB_GOVS.length === 0) {
+    try {
+      const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD");
+      if (dbGovs && dbGovs.length > 0) {
+        REAL_DB_GOVS = dbGovs;
+        SELECTED_GOV_FILTER = matchRealGov(SELECTED_GOV);
+      }
+    } catch (e) {}
+  }
+
   let where = [], params = [];
   if (SELECTED_GOV) {
-    where.push("p.GOV_MOT_ID = ?");
-    params.push(SELECTED_GOV);
+    const rf = SELECTED_GOV_FILTER || matchRealGov(SELECTED_GOV);
+    if (rf && rf.govIds && rf.govIds.length > 0) {
+      const placeholders = rf.govIds.map(() => "CAST(? AS INTEGER)").join(",");
+      where.push("CAST(p.GOV_MOT_ID AS INTEGER) IN (" + placeholders + ")");
+      rf.govIds.forEach(id => params.push(id));
+      if (rf.districtName) {
+        where.push("(c.VRC_DISTRICT_Name LIKE ? OR c.VRC_SUBDISTRICT_Name LIKE ?)");
+        params.push("%" + rf.districtName + "%", "%" + rf.districtName + "%");
+      }
+    } else {
+      where.push("g.GovName LIKE ?");
+      params.push("%" + normGov(SELECTED_GOV) + "%");
+    }
   }
+
   if (voterTxt) { where.push("p.PER_ID = ?"); params.push(voterTxt); }
   if (nameTxt) {
     const parts = nameTxt.split(/\s+/);
@@ -280,7 +589,7 @@ async function searchNow() {
     else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
   }
 
-  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
+  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON CAST(p.GOV_MOT_ID AS INTEGER) = CAST(g.GovNo AS INTEGER) LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
 
   const rows = await dbQuery(sql, params);
   window.lastRows = rows;
@@ -332,7 +641,7 @@ window.selectFamilyMember = function(mIdx) {
   if (!m) return;
   showMemberSummary(m);
   document.querySelectorAll("#famTableBody tr").forEach(function(tr, i) { tr.classList.toggle("active-row", i === mIdx); });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("appShell").scrollTo({ top: 0, behavior: "smooth" });
 };
 
 async function openFamilyTable(idx) {
@@ -341,7 +650,28 @@ async function openFamilyTable(idx) {
   showMemberSummary(r);
   const tbody = document.getElementById("famTableBody");
   tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري جلب أفراد العائلة...</td></tr>";
-  const members = await dbQuery("SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE p.PER_FAMNO = ? AND p.VRC_ID = ? AND COALESCE(p.GOV_MOT_ID,'') = COALESCE(?,'') AND COALESCE(p.MAH,'') = COALESCE(?,'') AND COALESCE(p.ZUQ,'') = COALESCE(?,'') AND COALESCE(p.DAR,'') = COALESCE(?,'') GROUP BY p.PER_ID ORDER BY p.PER_DOB ASC", [r.PER_FAMNO, r.VRC_ID, r.GOV_MOT_ID || "", r.MAH || "", r.ZUQ || "", r.DAR || ""]);
+
+  let famWhere = [
+    "TRIM(CAST(p.PER_FAMNO AS TEXT)) = TRIM(CAST(? AS TEXT))",
+    "CAST(COALESCE(p.GOV_MOT_ID, 0) AS INTEGER) = CAST(COALESCE(?, 0) AS INTEGER)",
+    "TRIM(CAST(COALESCE(p.VRC_ID, '') AS TEXT)) = TRIM(CAST(COALESCE(?, '') AS TEXT))"
+  ];
+  let famParams = [r.PER_FAMNO, r.GOV_MOT_ID || 0, r.VRC_ID || ""];
+
+  if (r.PCNO) {
+    famWhere.push("TRIM(CAST(COALESCE(p.PCNO, '') AS TEXT)) = TRIM(CAST(? AS TEXT))");
+    famParams.push(r.PCNO);
+  }
+  if (r.MAH || r.ZUQ || r.DAR) {
+    famWhere.push("TRIM(COALESCE(p.MAH, '')) = TRIM(COALESCE(?, ''))");
+    famWhere.push("TRIM(COALESCE(p.ZUQ, '')) = TRIM(COALESCE(?, ''))");
+    famWhere.push("TRIM(COALESCE(p.DAR, '')) = TRIM(COALESCE(?, ''))");
+    famParams.push(r.MAH || "", r.ZUQ || "", r.DAR || "");
+  }
+
+  const sqlFam = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON CAST(p.GOV_MOT_ID AS INTEGER) = CAST(g.GovNo AS INTEGER) LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + famWhere.join(" AND ") + " GROUP BY p.PER_ID ORDER BY p.PER_DOB ASC";
+
+  const members = await dbQuery(sqlFam, famParams);
   window.famMembersList = members;
   tbody.innerHTML = "";
   members.forEach(function(m, i) {
@@ -361,10 +691,19 @@ async function openFamilyTable(idx) {
 }
 
 window.onload = async function() {
-  renderGovGrid();
+  buildGovButtons();
   getDeviceInfo();
-  const saved = localStorage.getItem("verifiedCode");
-  if (saved) { document.getElementById("actCode").value = saved; await activateApp(); }
+  const cachedCfg = JSON.parse(localStorage.getItem("voter_app_config") || "null");
+  if (cachedCfg) applyRemoteBranding(cachedCfg);
+  syncRemoteBrandingSilent();
+
+  playSplash("assemble", async function() {
+    const saved = JSON.parse(localStorage.getItem("voter_activation_data") || "null");
+    if (saved && saved.code) {
+      document.getElementById("actCode").value = saved.code;
+      await activateApp();
+    }
+  });
 };
 </script>
 </body>
