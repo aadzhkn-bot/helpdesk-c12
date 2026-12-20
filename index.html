@@ -152,17 +152,29 @@
   .res-info-box .full-line { grid-column: 1 / -1; }
   .btn-show-fam { width: 100%; padding: 11px; border: none; border-radius: 13px; background: linear-gradient(135deg, #0052d4, #1d4ed8); color: #fff; font-size: 14.5px; font-weight: bold; cursor: pointer; }
 
-  .det-summary { background: #fff; border-radius: 16px; padding: 13px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px; }
+  .det-summary {
+    background: linear-gradient(145deg, #0b132b 0%, #1e3a8a 100%);
+    color: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(11, 19, 43, 0.28);
+    border: 2px solid #38bdf8;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px;
+  }
   .det-summary .full { grid-column: 1 / -1; }
-  .det-summary small { display: block; color: #64748b; font-size: 11.5px; }
-  .det-summary strong { color: #0b132b; }
+  .det-cell {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 7px 10px; border-radius: 11px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+  .det-cell small { display: block; color: #93c5fd; font-size: 11px; margin-bottom: 2px; }
+  .det-cell strong { color: #fef08a; font-size: 13.5px; }
+
   .table-hint { font-size: 12.5px; color: #0052d4; font-weight: bold; margin-bottom: 7px; display: flex; justify-content: space-between; }
   .table-scroll-wrap { width: 100%; overflow-x: auto; background: #fff; border-radius: 15px; border: 2px solid #38bdf8; }
   table.fam-table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14.5px; text-align: right; }
   table.fam-table th { background: linear-gradient(135deg, #0b132b, #0052d4); color: #fbbf24; padding: 12px 11px; white-space: nowrap; font-weight: bold; }
   table.fam-table td { padding: 11px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap; font-weight: bold; }
   table.fam-table tr:nth-child(even) td { background: #eff6ff; }
-  table.fam-table tr.active-row td { background: #fef3c7 !important; }
+  table.fam-table tr.active-row td { background: #fef3c7 !important; color: #78350f; }
   .btn-tbl-view { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; padding: 6px 14px; border-radius: 9px; font-size: 13.5px; font-weight: bold; cursor: pointer; }
   .st-ok { color: #059669; } .st-no { color: #e11d48; }
   .footer-badge { text-align: center; margin-top: 6px; flex-shrink: 0; }
@@ -762,6 +774,15 @@ async function searchNow() {
   const rawRows = await dbQuery(sql, params);
   const rows = (rawRows || []).map(enrichRecord);
 
+  for (let i = 0; i < rows.length; i++) {
+    try {
+      const cRes = await dbQuery("SELECT COUNT(*) AS cnt FROM PersonHD WHERE PER_FAMNO = ? AND VRC_ID = ?", [String(rows[i].PER_FAMNO || "").trim(), String(rows[i].VRC_ID || "").trim()]);
+      rows[i].famCount = (cRes && cRes[0] && cRes[0].cnt) ? cRes[0].cnt : 1;
+    } catch (e) {
+      rows[i].famCount = 1;
+    }
+  }
+
   const elapsedSec = ((performance.now() - t0) / 1000).toFixed(3);
   window.lastRows = rows;
   document.getElementById("resCountText").textContent = "(" + rows.length + ") نتيجة";
@@ -786,16 +807,16 @@ async function searchNow() {
 
     const info = document.createElement("div");
     info.className = "res-info-box";
-    info.innerHTML = '<div>المواليد: <strong>' + (r.PER_DOB || "-") + '</strong></div>' +
+    info.innerHTML = '<div>المواليد: <strong>' + formatFullDob(r) + '</strong></div>' +
       '<div>رقم الناخب: <strong>' + (r.PER_ID || "-") + '</strong></div>' +
-      '<div>العائلة: <strong>' + (r.PER_FAMNO || "-") + '</strong></div>' +
-      '<div>المركز: <strong>' + (r.VRC_ID || "-") + '</strong></div>' +
-      '<div class="full-line">مركز التموين: <strong>' + (r.VRC_NAME_AR || "-") + '</strong></div>' +
+      '<div>رقم العائلة: <strong>' + (r.PER_FAMNO || "-") + '</strong></div>' +
+      '<div>عدد أفراد العائلة: <strong style="color:#059669;">' + (r.famCount || 1) + ' أفراد</strong></div>' +
+      '<div class="full-line">مركز التموين: <strong>' + (r.VRC_NAME_AR || "-") + ' (' + (r.VRC_ID || "-") + ')</strong></div>' +
       '<div class="full-line">العنوان: <strong>' + area + '</strong></div>';
 
     const btn = document.createElement("button");
     btn.className = "btn-show-fam";
-    btn.textContent = "عرض التفاصيل وأفراد العائلة";
+    btn.textContent = "عرض التفاصيل وأفراد العائلة (" + (r.famCount || 1) + ")";
     btn.onclick = function() { triggerFeedback("tap"); openFamilyTable(idx); };
 
     card.appendChild(head);
@@ -805,28 +826,113 @@ async function searchNow() {
   });
   goScreen(2);
 }
+window.currentSelectedMember = null;
+
+function formatFullDob(r) {
+  const b = (r.PER_BIRTH || "").trim();
+  const d = (r.PER_DOB || "").trim();
+  if (b && d && b !== d) return (b.includes("-") || b.includes("/")) ? b : d;
+  return b || d || "-";
+}
+
+function buildShareText() {
+  const r = window.currentSelectedMember;
+  if (!r) return "";
+  const area = [r.GovName, r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" - ") || "-";
+  const vrcAddr = (r.VRC_ADDRESS || "").trim() || "-";
+  const pcAddr = (r.PC_ADDRESS || "").trim() || "-";
+  let txt = "📋 بيانات الناخب:\n" +
+    "الاسم الكامل: " + formatFullPersonName(r) + "\n" +
+    "المواليد: " + formatFullDob(r) + "\n" +
+    "رقم الناخب: " + (r.PER_ID || "-") + "\n" +
+    "رقم العائلة: " + (r.PER_FAMNO || "-") + "\n" +
+    "المحافظة: " + area + "\n" +
+    "مركز التسجيل / التموين: " + (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ")\n" +
+    "نقطة دالة التسجيل: " + vrcAddr + "\n" +
+    "مركز الاقتراع: " + (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ")\n" +
+    "نقطة دالة الاقتراع: " + pcAddr + "\n" +
+    "المحطة والتسلسل: محطة " + (r.PSNO || "-") + " / تسلسل " + (r.VoterSEQ || "-") + "\n" +
+    "حالة البطاقة: " + (r.VoterCard_Status || "-") + "\n";
+
+  if (window.famMembersList && window.famMembersList.length > 0) {
+    txt += "\n👨‍👩‍👧‍👦 أفراد العائلة (" + window.famMembersList.length + "):\n";
+    window.famMembersList.forEach(function(m, i) {
+      txt += (i + 1) + "- " + formatFullPersonName(m) + " | مواليد: " + formatFullDob(m) + " | ناخب: " + (m.PER_ID || "-") + "\n";
+    });
+  }
+  return txt;
+}
+
+window.copyVoterDetails = function() {
+  triggerFeedback("tap");
+  const txt = buildShareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() { alert("تم نسخ البيانات وأفراد العائلة بنجاح ✅"); });
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    alert("تم نسخ البيانات وأفراد العائلة بنجاح ✅");
+  }
+};
+
+window.shareVoterDetails = function() {
+  triggerFeedback("tap");
+  const txt = buildShareText();
+  if (navigator.share) {
+    navigator.share({ title: "بيانات الناخب", text: txt }).catch(function() {});
+  } else {
+    window.open("https://wa.me" + encodeURIComponent(txt), "_blank");
+  }
+};
 function showMemberSummary(r) {
-  document.getElementById("detPersonTitle").textContent = formatFullPersonName(r);
+  window.currentSelectedMember = r;
+  const fullName = formatFullPersonName(r);
+  document.getElementById("detPersonTitle").textContent = fullName;
   const area = [r.GovName, r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" - ") || "غير محدد";
-  const exactAddr = r.PC_ADDRESS || r.VRC_ADDRESS || "غير متوفر";
+  const vrcAddr = (r.VRC_ADDRESS || "").trim() || "غير متوفر";
+  const pcAddr = (r.PC_ADDRESS || "").trim() || "غير متوفر";
   const box = document.getElementById("detSummaryBox");
   box.innerHTML = "";
+
   const wrap = document.createElement("div");
   wrap.className = "det-summary";
+
+  const banner = document.createElement("div");
+  banner.className = "full";
+  banner.style.cssText = "background:linear-gradient(90deg,#0284c7,#2563eb); padding:10px 12px; border-radius:12px; text-align:center; border:1px solid #7dd3fc; margin-bottom:2px;";
+  banner.innerHTML = '<div style="font-size:11px; color:#e0f2fe;">الاسم الرباعي واللقب الكامل</div><div style="font-size:16px; font-weight:900; color:#fff; margin-top:2px;">' + fullName + '</div>';
+  wrap.appendChild(banner);
+
   const fields = [
-    { label: "المحافظة / القضاء / المحلة", val: area, full: true },
-    { label: "مركز التسجيل / التموين", val: (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ")", full: false },
-    { label: "مركز الاقتراع", val: (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ")", full: false },
-    { label: "الموقع الدقيق وأقرب نقطة دالة", val: exactAddr, full: true },
+    { label: "رقم الناخب", val: (r.PER_ID || "-"), full: false },
+    { label: "رقم العائلة", val: (r.PER_FAMNO || "-"), full: false },
+    { label: "المواليد (يوم/شهر/سنة)", val: formatFullDob(r), full: false },
     { label: "المحطة والتسلسل", val: "محطة " + (r.PSNO || "-") + " / تسلسل " + (r.VoterSEQ || "-"), full: false },
-    { label: "حالة البطاقة", val: (r.VoterCard_Status || "-"), full: false }
+    { label: "المحافظة / القضاء / المحلة", val: area, full: true },
+    { label: "اسم ورقم مركز التسجيل / التموين", val: (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ")", full: true },
+    { label: "أقرب نقطة دالة لمركز التسجيل", val: vrcAddr, full: true },
+    { label: "اسم ورقم مركز الاقتراع", val: (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ")", full: true },
+    { label: "أقرب نقطة دالة لمركز الاقتراع", val: pcAddr, full: true },
+    { label: "حالة البطاقة الانتخابية", val: (r.VoterCard_Status || "-"), full: true }
   ];
+
   fields.forEach(function(f) {
     const d = document.createElement("div");
-    if (f.full) d.className = "full";
+    d.className = "det-cell" + (f.full ? " full" : "");
     d.innerHTML = "<small>" + f.label + "</small><strong>" + f.val + "</strong>";
     wrap.appendChild(d);
   });
+
+  const actionsDiv = document.createElement("div");
+  actionsDiv.className = "full";
+  actionsDiv.style.cssText = "display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;";
+  actionsDiv.innerHTML = '<button onclick="copyVoterDetails()" style="padding:10px; border:none; border-radius:12px; background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; font-weight:bold; font-size:13.5px; cursor:pointer;">📋 نسخ البيانات</button>' +
+    '<button onclick="shareVoterDetails()" style="padding:10px; border:none; border-radius:12px; background:linear-gradient(135deg,#059669,#047857); color:#fff; font-weight:bold; font-size:13.5px; cursor:pointer;">📤 مشاركة</button>';
+  wrap.appendChild(actionsDiv);
   box.appendChild(wrap);
 }
 
@@ -838,7 +944,6 @@ window.selectFamilyMember = function(mIdx) {
   document.querySelectorAll("#famTableBody tr").forEach(function(tr, i) { tr.classList.toggle("active-row", i === mIdx); });
   document.getElementById("appShell").scrollTo({ top: 0, behavior: "smooth" });
 };
-
 async function openFamilyTable(idx) {
   const r = window.lastRows[idx];
   goScreen(3);
@@ -846,22 +951,20 @@ async function openFamilyTable(idx) {
   const tbody = document.getElementById("famTableBody");
   tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري جلب أفراد العائلة...</td></tr>";
 
-  let famWhere = [
-    "PER_FAMNO = ?",
-    "COALESCE(GOV_MOT_ID,'') = COALESCE(?,'')",
-    "COALESCE(VRC_ID,'') = COALESCE(?,'')"
-  ];
-  let famParams = [r.PER_FAMNO, r.GOV_MOT_ID || "", r.VRC_ID || ""];
-
-  if (r.PCNO) {
-    famWhere.push("COALESCE(PCNO,'') = COALESCE(?,'')");
-    famParams.push(r.PCNO);
+  let famCardsBox = document.getElementById("famCardsList");
+  if (!famCardsBox) {
+    famCardsBox = document.createElement("div");
+    famCardsBox.id = "famCardsList";
+    famCardsBox.style.marginTop = "14px";
+    document.getElementById("screen3").appendChild(famCardsBox);
   }
-  if (r.MAH || r.ZUQ || r.DAR) {
-    famWhere.push("COALESCE(MAH,'') = COALESCE(?,'')");
-    famWhere.push("COALESCE(ZUQ,'') = COALESCE(?,'')");
-    famWhere.push("COALESCE(DAR,'') = COALESCE(?,'')");
-    famParams.push(r.MAH || "", r.ZUQ || "", r.DAR || "");
+  famCardsBox.innerHTML = "";
+
+  let famWhere = ["PER_FAMNO = ?", "VRC_ID = ?"];
+  let famParams = [String(r.PER_FAMNO || "").trim(), String(r.VRC_ID || "").trim()];
+  if (r.GOV_MOT_ID) {
+    famWhere.push("GOV_MOT_ID = ?");
+    famParams.push(String(r.GOV_MOT_ID).trim());
   }
 
   const sqlFam = "SELECT * FROM PersonHD WHERE " + famWhere.join(" AND ") + " ORDER BY PER_DOB ASC";
@@ -870,10 +973,26 @@ async function openFamilyTable(idx) {
 
   window.famMembersList = members;
   tbody.innerHTML = "";
+
+  const cardsTitle = document.createElement("div");
+  cardsTitle.style.cssText = "font-size:13px; font-weight:bold; color:#0b132b; margin-bottom:8px; text-align:center;";
+  cardsTitle.textContent = "بطاقات أفراد العائلة الملونة (" + members.length + " أفراد)";
+  famCardsBox.appendChild(cardsTitle);
+
+  const cardColors = [
+    "linear-gradient(135deg,#1e3a8a,#1d4ed8)",
+    "linear-gradient(135deg,#0f766e,#0d9488)",
+    "linear-gradient(135deg,#4338ca,#6366f1)",
+    "linear-gradient(135deg,#0369a1,#0284c7)"
+  ];
+
   members.forEach(function(m, i) {
     const tr = document.createElement("tr");
     if (m.PER_ID === r.PER_ID) tr.className = "active-row";
     const st = m.Rigestered_Case || "-";
+    const mName = formatFullPersonName(m);
+    const mDob = formatFullDob(m);
+
     const tdBtn = document.createElement("td");
     const btn = document.createElement("button");
     btn.className = "btn-tbl-view";
@@ -881,8 +1000,21 @@ async function openFamilyTable(idx) {
     btn.onclick = function() { window.selectFamilyMember(i); };
     tdBtn.appendChild(btn);
     tr.appendChild(tdBtn);
-    tr.insertAdjacentHTML("beforeend", "<td>" + (i + 1) + "</td><td>" + formatFullPersonName(m) + "</td><td>" + (m.PER_DOB || "-") + "</td><td>" + (m.PER_ID || "-") + "</td><td>" + (m.VRC_NAME_AR || "-") + "</td><td class='" + (st.includes("غير") ? "st-no" : "st-ok") + "'>" + st + "</td>");
+    tr.insertAdjacentHTML("beforeend", "<td>" + (i + 1) + "</td><td>" + mName + "</td><td>" + mDob + "</td><td>" + (m.PER_ID || "-") + "</td><td>" + (m.VRC_NAME_AR || "-") + "</td><td class='" + (st.includes("غير") ? "st-no" : "st-ok") + "'>" + st + "</td>");
     tbody.appendChild(tr);
+
+    const mc = document.createElement("div");
+    mc.style.cssText = "background:" + cardColors[i % cardColors.length] + "; color:#fff; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,0.15); border:1.5px solid rgba(255,255,255,0.25);";
+    mc.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+      '<strong style="font-size:14.5px; color:#fef08a;">' + (i + 1) + '. ' + mName + '</strong>' +
+      '<span style="background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:10px; font-size:11px;">' + (m.VoterCard_Status || "-") + '</span></div>' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; font-size:12.5px; background:rgba(255,255,255,0.1); padding:7px 9px; border-radius:10px;">' +
+      '<div>رقم الناخب: <strong>' + (m.PER_ID || "-") + '</strong></div>' +
+      '<div>المواليد: <strong>' + mDob + '</strong></div>' +
+      '<div>المحطة/التسلسل: <strong>' + (m.PSNO || "-") + ' / ' + (m.VoterSEQ || "-") + '</strong></div>' +
+      '<div>الحالة: <strong>' + st + '</strong></div></div>';
+    mc.onclick = function() { window.selectFamilyMember(i); };
+    famCardsBox.appendChild(mc);
   });
 }
 
