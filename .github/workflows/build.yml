@@ -25,16 +25,16 @@ jobs:
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Offline Database (Fast GZIP)
+      - name: Prepare Offline Database (Fast GZIP Split)
         run: |
           mkdir -p app/src/main/assets/www
           cp index.html app/src/main/assets/www/index.html
-          ls -lh app/src/main/assets/www/index.html
           gh release download v1.0 -p "ok.db.xz" -D /tmp/
           xz -d /tmp/ok.db.xz
-          gzip -9 /tmp/ok.db
-          mv /tmp/ok.db.gz app/src/main/assets/ok.db.gz
-          ls -lh app/src/main/assets/ok.db.gz
+          sqlite3 /tmp/ok.db "VACUUM;"
+          gzip -3 /tmp/ok.db
+          split -b 1000M -d -a 1 /tmp/ok.db.gz app/src/main/assets/ok.db.gz.part
+          ls -lh app/src/main/assets/
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -98,7 +98,7 @@ jobs:
               f.write('buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects { repositories { google(); mavenCentral() } }\n')
 
           with open("app/build.gradle", "w", encoding="utf-8") as f:
-              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  sourceSets {\n    main {\n      assets.srcDirs = ["src/main/assets"]\n    }\n  }\n  androidResources {\n    noCompress += ["gz", "db"]\n  }\n}\n')
+              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  sourceSets {\n    main {\n      assets.srcDirs = ["src/main/assets"]\n    }\n  }\n  androidResources {\n    noCompress += ["part0", "part1", "part2", "part3", "gz", "db"]\n  }\n}\n')
 
           ns = "http://schemas.android" + ".com/apk/res/android"
           manifest_lines = [
@@ -117,7 +117,6 @@ jobs:
           ]
           with open("app/src/main/AndroidManifest.xml", "w", encoding="utf-8") as f:
               f.write("\n".join(manifest_lines) + "\n")
-
           java_lines = [
               'package com.code12.helpdesk;',
               'import android.app.Activity;',
@@ -135,12 +134,16 @@ jobs:
               'import android.webkit.WebViewClient;',
               'import org.json.JSONArray;',
               'import org.json.JSONObject;',
+              'import java.util.ArrayList;',
+              'import java.util.Collections;',
+              'import java.util.List;',
               'import java.util.zip.GZIPInputStream;',
               'import java.io.BufferedInputStream;',
               'import java.io.BufferedOutputStream;',
               'import java.io.File;',
               'import java.io.FileOutputStream;',
               'import java.io.InputStream;',
+              'import java.io.SequenceInputStream;',
               'import java.lang.reflect.Array;',
               'public class MainActivity extends Activity {',
               '  private SQLiteDatabase db;',
@@ -181,15 +184,20 @@ jobs:
               '        if (!doneFlag.exists() || !dbFile.exists() || dbFile.length() < 10000000) {',
               '          if (dbFile.exists()) dbFile.delete();',
               '          dbFile.getParentFile().mkdirs();',
-              '          long totalCompressed = 2200000000L;',
-              '          try {',
-              '            AssetFileDescriptor afd = getAssets().openFd("ok.db.gz");',
-              '            totalCompressed = afd.getLength();',
-              '            afd.close();',
-              '          } catch (Exception ignored) {}',
-              '          final long totalSize = totalCompressed;',
-              '          InputStream raw = getAssets().open("ok.db.gz");',
-              '          CountingInputStream cis = new CountingInputStream(new BufferedInputStream(raw, 524288));',
+              '          long totalCompressed = 0;',
+              '          List<InputStream> streams = new ArrayList<>();',
+              '          for (int i = 0; i < 10; i++) {',
+              '            String partName = "ok.db.gz.part" + i;',
+              '            try {',
+              '              AssetFileDescriptor afd = getAssets().openFd(partName);',
+              '              totalCompressed += afd.getLength();',
+              '              afd.close();',
+              '              streams.add(getAssets().open(partName));',
+              '            } catch (Exception e) { break; }',
+              '          }',
+              '          final long totalSize = Math.max(1L, totalCompressed);',
+              '          SequenceInputStream seqIn = new SequenceInputStream(Collections.enumeration(streams));',
+              '          CountingInputStream cis = new CountingInputStream(new BufferedInputStream(seqIn, 524288));',
               '          GZIPInputStream is = new GZIPInputStream(cis, 524288);',
               '          BufferedOutputStream os = new BufferedOutputStream(new FileOutputStream(dbFile), 524288);',
               '          byte[] buf = new byte[524288];',
@@ -197,7 +205,7 @@ jobs:
               '          int lastPct = -1;',
               '          while ((len = is.read(buf)) > 0) {',
               '            os.write(buf, 0, len);',
-              '            int pct = (int) Math.min(99, (cis.bytesRead * 100L) / Math.max(1L, totalSize));',
+              '            int pct = (int) Math.min(99, (cis.bytesRead * 100L) / totalSize);',
               '            if (pct != lastPct) {',
               '              lastPct = pct;',
               '              final int p = pct;',
