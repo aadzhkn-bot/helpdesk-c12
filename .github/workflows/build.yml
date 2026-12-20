@@ -31,7 +31,27 @@ jobs:
           cp index.html app/src/main/assets/www/index.html
           gh release download v1.0 -p "ok.db.xz" -D /tmp/
           xz -d /tmp/ok.db.xz
-          sqlite3 /tmp/ok.db "VACUUM;"
+          python3 - << 'DBOPT'
+          import sqlite3
+          conn = sqlite3.connect("/tmp/ok.db")
+          cur = conn.cursor()
+          keep_cols = {
+              "PER_ID","PER_FIRST","PER_FATHER","PER_GRAND","PER_FOURTH","PER_SURNAME",
+              "PER_BIRTH","PER_DOB","PER_FAMNO","GOV_MOT_ID","VRC_ID","PCNO",
+              "PSNO","VoterSEQ","MAH","ZUQ","DAR","Rigestered_CaseID","VoterCard_StatusID"
+          }
+          cur.execute("PRAGMA table_info(PersonHD)")
+          all_cols = [r[1] for r in cur.fetchall()]
+          for c in all_cols:
+              if c not in keep_cols:
+                  try:
+                      cur.execute(f'ALTER TABLE PersonHD DROP COLUMN "{c}"')
+                  except Exception:
+                      pass
+          conn.commit()
+          cur.execute("VACUUM;")
+          conn.close()
+          DBOPT
           gzip -3 /tmp/ok.db
           split -b 1000M -d -a 1 /tmp/ok.db.gz app/src/main/assets/ok.db.gz.part
           ls -lh app/src/main/assets/
