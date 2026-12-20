@@ -120,9 +120,10 @@
   .btn-search-clear { padding: 11px; border: none; border-radius: 25px; background: #e11d48; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
 
   .gov-section-title { text-align: center; font-size: 13px; font-weight: bold; color: #1e293b; margin: 8px 0 6px; }
-  .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 11px 4px; border-radius: 22px; font-size: 13.5px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+  .gov-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .gov-btn { background: #0052d4; color: #fff; border: none; padding: 9px 4px; border-radius: 22px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.15s; }
   .gov-btn.active { background: #0b132b; color: #fbbf24; border: 2px solid #38bdf8; }
+  .gov-btn.span-full { grid-column: 1 / -1; }
 
   #screen1 { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
   #screen2, #screen3 { display: none; }
@@ -144,9 +145,9 @@
   }
 
   .res-card { background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.07); border-right: 5px solid #0052d4; }
-  .res-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; }
-  .res-fullname { font-size: 16px; font-weight: bold; color: #0b132b; }
-  .gov-pill { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; }
+  .res-card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 9px; gap: 6px; }
+  .res-fullname { font-size: 15.5px; font-weight: bold; color: #0b132b; line-height: 1.4; }
+  .gov-pill { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: bold; flex-shrink: 0; }
   .res-info-box { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13.5px; color: #334155; background: #f8fafc; padding: 9px 11px; border-radius: 12px; margin-bottom: 10px; }
   .res-info-box .full-line { grid-column: 1 / -1; }
   .btn-show-fam { width: 100%; padding: 11px; border: none; border-radius: 13px; background: linear-gradient(135deg, #0052d4, #1d4ed8); color: #fff; font-size: 14.5px; font-weight: bold; cursor: pointer; }
@@ -312,7 +313,8 @@ const GOV_BUTTONS_LIST = [
   "ديالى", "كركوك", "سليمانية",
   "كربلاء", "صلاح الدين", "قادسية",
   "بابل", "بغداد", "واسط",
-  "بصرة", "ذي قار", "الانبار"
+  "بلد", "بصرة", "ذي قار",
+  "الانبار"
 ];
 
 function normGov(s) {
@@ -322,9 +324,17 @@ function normGov(s) {
 function matchRealGov(displayName) {
   const target = normGov(displayName);
   if (!REAL_DB_GOVS || REAL_DB_GOVS.length === 0) return null;
+
   let matches = REAL_DB_GOVS.filter(g => normGov(g.name) === target || normGov(g.name).includes(target));
   if (matches.length > 0) {
-    return { govIds: matches.map(m => String(m.id)) };
+    return { govIds: matches.map(m => String(m.id)), districtName: "" };
+  }
+
+  if (target === "بلد") {
+    let salah = REAL_DB_GOVS.filter(g => normGov(g.name).includes("صلاحالدين") || normGov(g.name).includes("صلاح"));
+    if (salah.length > 0) {
+      return { govIds: salah.map(m => String(m.id)), districtName: "بلد" };
+    }
   }
   return null;
 }
@@ -332,9 +342,10 @@ function matchRealGov(displayName) {
 function buildGovButtons() {
   const grid = document.getElementById("govGrid");
   grid.innerHTML = "";
-  GOV_BUTTONS_LIST.forEach(function(govName) {
+  GOV_BUTTONS_LIST.forEach(function(govName, idx) {
     const b = document.createElement("button");
-    b.className = "gov-btn";
+    const isLastLong = (idx === GOV_BUTTONS_LIST.length - 1);
+    b.className = "gov-btn" + (isLastLong ? " span-full" : "");
     b.textContent = govName;
     b.onclick = function() {
       triggerFeedback("tap");
@@ -516,10 +527,13 @@ async function activateApp() {
   initDB();
 }
 async function dbQuery(sql, params) {
-  if (window.AndroidBridge) {
-    const strParams = (params || []).map(p => String(p));
-    return JSON.parse(window.AndroidBridge.query(sql, JSON.stringify(strParams)));
-  }
+  try {
+    if (window.AndroidBridge) {
+      const strParams = (params || []).map(p => String(p));
+      const raw = window.AndroidBridge.query(sql, JSON.stringify(strParams));
+      return JSON.parse(raw || "[]");
+    }
+  } catch (e) {}
   return [];
 }
 
@@ -542,25 +556,73 @@ window.onDbProgress = function(pct) {
   }
 };
 
+let GOV_NAME_MAP = {};
+let VRC_INFO_MAP = {};
+let PC_INFO_MAP = {};
+let COMP_INFO_MAP = {};
+let REG_CASE_MAP = {};
+let CARD_STAT_MAP = {};
+
 async function initDB() {
   try {
-    const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD ORDER BY CAST(GovNo AS INTEGER) ASC");
+    const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD", []);
     if (dbGovs && dbGovs.length > 0) {
       REAL_DB_GOVS = dbGovs;
+      dbGovs.forEach(function(g) { GOV_NAME_MAP[String(g.id)] = g.name; });
     }
   } catch (e) {}
   buildGovButtons();
 
   try {
-    const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR FROM VRC_HD ORDER BY VRC_NAME_AR");
+    const vrcs = await dbQuery("SELECT VRC_ID, VRC_NAME_AR, VRC_ADDRESS FROM VRC_HD ORDER BY VRC_NAME_AR", []);
     const dl = document.getElementById("vrcList");
     dl.innerHTML = "";
     vrcs.forEach(function(v) {
+      VRC_INFO_MAP[String(v.VRC_ID)] = v;
       const opt = document.createElement("option");
       opt.value = v.VRC_ID + " - " + v.VRC_NAME_AR;
       dl.appendChild(opt);
     });
   } catch (e) {}
+
+  try {
+    const pcs = await dbQuery("SELECT PCNO, PC_NAME, PC_ADDRESS FROM PC_HD", []);
+    pcs.forEach(function(p) { PC_INFO_MAP[String(p.PCNO)] = p; });
+  } catch (e) {}
+
+  try {
+    const comps = await dbQuery("SELECT VRC_ID, VRC_DISTRICT_Name, VRC_SUBDISTRICT_Name FROM Comp", []);
+    comps.forEach(function(c) { COMP_INFO_MAP[String(c.VRC_ID)] = c; });
+  } catch (e) {}
+
+  try {
+    const rcs = await dbQuery("SELECT Rigestered_CaseID, Rigestered_Case FROM Rigestered_CaseTB", []);
+    rcs.forEach(function(r) { REG_CASE_MAP[String(r.Rigestered_CaseID)] = r.Rigestered_Case; });
+  } catch (e) {}
+
+  try {
+    const vcs = await dbQuery("SELECT VoterCard_StatusID, VoterCard_Status FROM VoterCard_StatusTB", []);
+    vcs.forEach(function(v) { CARD_STAT_MAP[String(v.VoterCard_StatusID)] = v.VoterCard_Status; });
+  } catch (e) {}
+}
+
+function enrichRecord(r) {
+  const gov = GOV_NAME_MAP[String(r.GOV_MOT_ID || "")] || r.GovName || "-";
+  const vrc = VRC_INFO_MAP[String(r.VRC_ID || "")] || {};
+  const pc = PC_INFO_MAP[String(r.PCNO || "")] || {};
+  const comp = COMP_INFO_MAP[String(r.VRC_ID || "")] || {};
+  return {
+    ...r,
+    GovName: gov,
+    VRC_NAME_AR: vrc.VRC_NAME_AR || r.VRC_NAME_AR || "-",
+    VRC_ADDRESS: vrc.VRC_ADDRESS || r.VRC_ADDRESS || "",
+    PC_NAME: pc.PC_NAME || r.PC_NAME || "-",
+    PC_ADDRESS: pc.PC_ADDRESS || r.PC_ADDRESS || "",
+    VRC_DISTRICT_Name: comp.VRC_DISTRICT_Name || r.VRC_DISTRICT_Name || "",
+    VRC_SUBDISTRICT_Name: comp.VRC_SUBDISTRICT_Name || r.VRC_SUBDISTRICT_Name || "",
+    Rigestered_Case: REG_CASE_MAP[String(r.Rigestered_CaseID || "")] || r.Rigestered_Case || "-",
+    VoterCard_Status: CARD_STAT_MAP[String(r.VoterCard_StatusID || "")] || r.VoterCard_Status || "-"
+  };
 }
 
 function resetAllFields() {
@@ -597,7 +659,7 @@ function addSmartColumnCondition(colName, word, whereArr, paramsArr) {
   } else {
     const orParts = vars.map(() => colName + " LIKE ?").join(" OR ");
     whereArr.push("(" + orParts + ")");
-    vars.forEach(v => paramsArr.push(v + "%"));
+    vars.forEach(function(v) { paramsArr.push(v + "%"); });
   }
 }
 
@@ -618,6 +680,12 @@ function highlightMatch(fullText, queryWords) {
   return result;
 }
 
+function formatFullPersonName(r) {
+  return [r.PER_FIRST, r.PER_FATHER, r.PER_GRAND, r.PER_FOURTH, r.PER_SURNAME]
+    .map(function(x) { return (x || "").trim(); })
+    .filter(Boolean)
+    .join(" ");
+}
 async function searchNow() {
   const nameTxt = document.getElementById("fullName").value.trim();
   const voterTxt = document.getElementById("voterId").value.trim();
@@ -633,13 +701,8 @@ async function searchNow() {
   const t0 = performance.now();
 
   if (SELECTED_GOV && REAL_DB_GOVS.length === 0) {
-    try {
-      const dbGovs = await dbQuery("SELECT GovNo AS id, GovName AS name FROM GovernorateHD");
-      if (dbGovs && dbGovs.length > 0) {
-        REAL_DB_GOVS = dbGovs;
-        SELECTED_GOV_FILTER = matchRealGov(SELECTED_GOV);
-      }
-    } catch (e) {}
+    await initDB();
+    SELECTED_GOV_FILTER = matchRealGov(SELECTED_GOV);
   }
 
   let where = [], params = [];
@@ -647,68 +710,103 @@ async function searchNow() {
     const rf = SELECTED_GOV_FILTER || matchRealGov(SELECTED_GOV);
     if (rf && rf.govIds && rf.govIds.length > 0) {
       if (rf.govIds.length === 1) {
-        where.push("p.GOV_MOT_ID = ?");
+        where.push("GOV_MOT_ID = ?");
         params.push(rf.govIds[0]);
       } else {
         const placeholders = rf.govIds.map(() => "?").join(",");
-        where.push("p.GOV_MOT_ID IN (" + placeholders + ")");
-        rf.govIds.forEach(id => params.push(id));
+        where.push("GOV_MOT_ID IN (" + placeholders + ")");
+        rf.govIds.forEach(function(id) { params.push(id); });
       }
-    } else {
-      where.push("g.GovName LIKE ?");
-      params.push("%" + normGov(SELECTED_GOV) + "%");
+      if (rf.districtName) {
+        const matchingVrcs = Object.values(COMP_INFO_MAP)
+          .filter(function(c) { return (c.VRC_DISTRICT_Name || "").includes(rf.districtName) || (c.VRC_SUBDISTRICT_Name || "").includes(rf.districtName); })
+          .map(function(c) { return String(c.VRC_ID); });
+        if (matchingVrcs.length > 0) {
+          where.push("VRC_ID IN (" + matchingVrcs.map(() => "?").join(",") + ")");
+          matchingVrcs.forEach(function(vid) { params.push(vid); });
+        }
+      }
     }
   }
 
-  if (voterTxt) { where.push("p.PER_ID = ?"); params.push(voterTxt); }
+  if (voterTxt) { where.push("PER_ID = ?"); params.push(voterTxt); }
   let queryWords = [];
   if (nameTxt) {
     const parts = nameTxt.split(/\s+/).filter(Boolean);
     queryWords = parts;
-    if (parts[0]) addSmartColumnCondition("p.PER_FIRST", parts[0], where, params);
-    if (parts[1]) addSmartColumnCondition("p.PER_FATHER", parts[1], where, params);
-    if (parts[2]) addSmartColumnCondition("p.PER_GRAND", parts[2], where, params);
+    if (parts[0]) addSmartColumnCondition("PER_FIRST", parts[0], where, params);
+    if (parts[1]) addSmartColumnCondition("PER_FATHER", parts[1], where, params);
+    if (parts[2]) addSmartColumnCondition("PER_GRAND", parts[2], where, params);
   }
-  if (famTxt) { where.push("p.PER_FAMNO = ?"); params.push(famTxt); }
+  if (famTxt) { where.push("PER_FAMNO = ?"); params.push(famTxt); }
   if (vrcTxt) {
     const vrcCode = vrcTxt.split("-")[0].trim();
-    if (/^\d+$/.test(vrcCode)) { where.push("p.VRC_ID = ?"); params.push(vrcCode); }
-    else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
+    if (/^\d+$/.test(vrcCode)) {
+      where.push("VRC_ID = ?");
+      params.push(vrcCode);
+    } else {
+      const matchedVrcIds = Object.values(VRC_INFO_MAP)
+        .filter(function(v) { return (v.VRC_NAME_AR || "").includes(vrcTxt); })
+        .map(function(v) { return String(v.VRC_ID); });
+      if (matchedVrcIds.length > 0) {
+        where.push("VRC_ID IN (" + matchedVrcIds.map(() => "?").join(",") + ")");
+        matchedVrcIds.forEach(function(vid) { params.push(vid); });
+      } else {
+        where.push("VRC_ID = ?");
+        params.push(vrcTxt);
+      }
+    }
   }
 
-  // استعلام سريع مباشر يستفيد من فهارس ok.db دون أي تبطيء
-  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " LIMIT 60";
+  const sql = "SELECT * FROM PersonHD" + (where.length > 0 ? (" WHERE " + where.join(" AND ")) : "") + " LIMIT 60";
+  const rawRows = await dbQuery(sql, params);
+  const rows = (rawRows || []).map(enrichRecord);
 
-  const rows = await dbQuery(sql, params);
   const elapsedSec = ((performance.now() - t0) / 1000).toFixed(3);
-  window.lastRows = rows || [];
-  document.getElementById("resCountText").textContent = "(" + window.lastRows.length + ") نتيجة";
-  document.getElementById("searchSpeedBar").textContent = "⚡ تم العثور على " + window.lastRows.length + " نتيجة خلال " + elapsedSec + " ثانية";
+  window.lastRows = rows;
+  document.getElementById("resCountText").textContent = "(" + rows.length + ") نتيجة";
+  document.getElementById("searchSpeedBar").textContent = "⚡ تم العثور على " + rows.length + " نتيجة خلال " + elapsedSec + " ثانية";
 
-  if (window.lastRows.length > 0) triggerFeedback("success");
+  if (rows.length > 0) triggerFeedback("success");
 
   const list = document.getElementById("resultsList");
   list.innerHTML = "";
 
-  window.lastRows.forEach(function(r, idx) {
+  rows.forEach(function(r, idx) {
     const area = [r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" / ") || "-";
-    const rawFullName = (r.PER_FIRST||"") + " " + (r.PER_FATHER||"") + " " + (r.PER_GRAND||"");
+    const rawFullName = formatFullPersonName(r);
     const highlightedName = highlightMatch(rawFullName, queryWords);
 
     const card = document.createElement("div");
     card.className = "res-card";
-    card.innerHTML = '<div class="res-card-head"><div class="res-fullname">' + highlightedName + '</div><span class="gov-pill">' + (r.GovName||"-") + '</span></div><div class="res-info-box"><div>المواليد: <strong>' + (r.PER_DOB||"-") + '</strong></div><div>رقم الناخب: <strong>' + (r.PER_ID||"-") + '</strong></div><div>العائلة: <strong>' + (r.PER_FAMNO||"-") + '</strong></div><div>المركز: <strong>' + (r.VRC_ID||"-") + '</strong></div><div class="full-line">مركز التموين: <strong>' + (r.VRC_NAME_AR||"-") + '</strong></div><div class="full-line">العنوان: <strong>' + area + '</strong></div></div>';
+
+    const head = document.createElement("div");
+    head.className = "res-card-head";
+    head.innerHTML = '<div class="res-fullname">' + highlightedName + '</div><span class="gov-pill">' + (r.GovName || "-") + '</span>';
+
+    const info = document.createElement("div");
+    info.className = "res-info-box";
+    info.innerHTML = '<div>المواليد: <strong>' + (r.PER_DOB || "-") + '</strong></div>' +
+      '<div>رقم الناخب: <strong>' + (r.PER_ID || "-") + '</strong></div>' +
+      '<div>العائلة: <strong>' + (r.PER_FAMNO || "-") + '</strong></div>' +
+      '<div>المركز: <strong>' + (r.VRC_ID || "-") + '</strong></div>' +
+      '<div class="full-line">مركز التموين: <strong>' + (r.VRC_NAME_AR || "-") + '</strong></div>' +
+      '<div class="full-line">العنوان: <strong>' + area + '</strong></div>';
+
     const btn = document.createElement("button");
     btn.className = "btn-show-fam";
     btn.textContent = "عرض التفاصيل وأفراد العائلة";
     btn.onclick = function() { triggerFeedback("tap"); openFamilyTable(idx); };
+
+    card.appendChild(head);
+    card.appendChild(info);
     card.appendChild(btn);
     list.appendChild(card);
   });
   goScreen(2);
 }
 function showMemberSummary(r) {
-  document.getElementById("detPersonTitle").textContent = (r.PER_FIRST||"") + " " + (r.PER_FATHER||"") + " " + (r.PER_GRAND||"");
+  document.getElementById("detPersonTitle").textContent = formatFullPersonName(r);
   const area = [r.GovName, r.VRC_DISTRICT_Name, r.VRC_SUBDISTRICT_Name].filter(Boolean).join(" - ") || "غير محدد";
   const exactAddr = r.PC_ADDRESS || r.VRC_ADDRESS || "غير متوفر";
   const box = document.getElementById("detSummaryBox");
@@ -717,11 +815,11 @@ function showMemberSummary(r) {
   wrap.className = "det-summary";
   const fields = [
     { label: "المحافظة / القضاء / المحلة", val: area, full: true },
-    { label: "مركز التسجيل / التموين", val: (r.VRC_NAME_AR||"-") + " (" + (r.VRC_ID||"-") + ")", full: false },
-    { label: "مركز الاقتراع", val: (r.PC_NAME||"-") + " (" + (r.PCNO||"-") + ")", full: false },
+    { label: "مركز التسجيل / التموين", val: (r.VRC_NAME_AR || "-") + " (" + (r.VRC_ID || "-") + ")", full: false },
+    { label: "مركز الاقتراع", val: (r.PC_NAME || "-") + " (" + (r.PCNO || "-") + ")", full: false },
     { label: "الموقع الدقيق وأقرب نقطة دالة", val: exactAddr, full: true },
-    { label: "المحطة والتسلسل", val: "محطة " + (r.PSNO||"-") + " / تسلسل " + (r.VoterSEQ||"-"), full: false },
-    { label: "حالة البطاقة", val: (r.VoterCard_Status||"-"), full: false }
+    { label: "المحطة والتسلسل", val: "محطة " + (r.PSNO || "-") + " / تسلسل " + (r.VoterSEQ || "-"), full: false },
+    { label: "حالة البطاقة", val: (r.VoterCard_Status || "-"), full: false }
   ];
   fields.forEach(function(f) {
     const d = document.createElement("div");
@@ -749,26 +847,27 @@ async function openFamilyTable(idx) {
   tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري جلب أفراد العائلة...</td></tr>";
 
   let famWhere = [
-    "p.PER_FAMNO = ?",
-    "COALESCE(p.GOV_MOT_ID,'') = COALESCE(?,'')",
-    "COALESCE(p.VRC_ID,'') = COALESCE(?,'')"
+    "PER_FAMNO = ?",
+    "COALESCE(GOV_MOT_ID,'') = COALESCE(?,'')",
+    "COALESCE(VRC_ID,'') = COALESCE(?,'')"
   ];
   let famParams = [r.PER_FAMNO, r.GOV_MOT_ID || "", r.VRC_ID || ""];
 
   if (r.PCNO) {
-    famWhere.push("COALESCE(p.PCNO,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(PCNO,'') = COALESCE(?,'')");
     famParams.push(r.PCNO);
   }
   if (r.MAH || r.ZUQ || r.DAR) {
-    famWhere.push("COALESCE(p.MAH,'') = COALESCE(?,'')");
-    famWhere.push("COALESCE(p.ZUQ,'') = COALESCE(?,'')");
-    famWhere.push("COALESCE(p.DAR,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(MAH,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(ZUQ,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(DAR,'') = COALESCE(?,'')");
     famParams.push(r.MAH || "", r.ZUQ || "", r.DAR || "");
   }
 
-  const sqlFam = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + famWhere.join(" AND ") + " GROUP BY p.PER_ID ORDER BY p.PER_DOB ASC";
+  const sqlFam = "SELECT * FROM PersonHD WHERE " + famWhere.join(" AND ") + " ORDER BY PER_DOB ASC";
+  const rawMembers = await dbQuery(sqlFam, famParams);
+  const members = (rawMembers || []).map(enrichRecord);
 
-  const members = await dbQuery(sqlFam, famParams);
   window.famMembersList = members;
   tbody.innerHTML = "";
   members.forEach(function(m, i) {
@@ -782,7 +881,7 @@ async function openFamilyTable(idx) {
     btn.onclick = function() { window.selectFamilyMember(i); };
     tdBtn.appendChild(btn);
     tr.appendChild(tdBtn);
-    tr.insertAdjacentHTML("beforeend", "<td>" + (i+1) + "</td><td>" + (m.PER_FIRST||"") + " " + (m.PER_FATHER||"") + " " + (m.PER_GRAND||"") + "</td><td>" + (m.PER_DOB||"-") + "</td><td>" + (m.PER_ID||"-") + "</td><td>" + (m.VRC_NAME_AR||"-") + "</td><td class='" + (st.includes("غير")?"st-no":"st-ok") + "'>" + st + "</td>");
+    tr.insertAdjacentHTML("beforeend", "<td>" + (i + 1) + "</td><td>" + formatFullPersonName(m) + "</td><td>" + (m.PER_DOB || "-") + "</td><td>" + (m.PER_ID || "-") + "</td><td>" + (m.VRC_NAME_AR || "-") + "</td><td class='" + (st.includes("غير") ? "st-no" : "st-ok") + "'>" + st + "</td>");
     tbody.appendChild(tr);
   });
 }
