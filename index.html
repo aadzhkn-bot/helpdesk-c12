@@ -130,7 +130,6 @@
   .btn-new-search { background: #e11d48; color: #fff; border: none; padding: 8px 14px; border-radius: 13px; font-size: 13px; font-weight: bold; cursor: pointer; }
   .count-pill { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; color: #0b132b; }
 
-  /* مقترح 3: شارة السرعة وتلوين الاسم المطابق بالذهبي */
   .speed-bar {
     background: linear-gradient(135deg, #0b132b, #1e3a8a);
     color: #fde047; padding: 7px 12px; border-radius: 12px;
@@ -249,41 +248,69 @@ let SELECTED_GOV = "";
 let SELECTED_GOV_FILTER = null;
 window.famMembersList = [];
 let REAL_DB_GOVS = [];
+let AUDIO_CTX = null;
 
-// مقترح (4): مؤثرات صوتية وتفاعل لمسي (Web Audio + Vibrate)
+// فتح قفل الصوت عند أول لمسة لشاشة الأندرويد WebView
+document.addEventListener("touchstart", function() {
+  try {
+    if (!AUDIO_CTX) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) AUDIO_CTX = new Ctx();
+    }
+    if (AUDIO_CTX && AUDIO_CTX.state === "suspended") AUDIO_CTX.resume();
+  } catch (e) {}
+}, { passive: true });
+
 function triggerFeedback(type) {
   try {
-    if (navigator.vibrate) {
-      if (type === "tap") navigator.vibrate(25);
-      else if (type === "success") navigator.vibrate([35, 30, 50]);
-      else if (type === "splash") navigator.vibrate([40, 40, 40, 40, 80]);
+    if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === "function") {
+      window.AndroidBridge.vibrate(type === "success" ? 80 : 35);
+    } else if (navigator.vibrate) {
+      if (type === "tap") navigator.vibrate(40);
+      else if (type === "success") navigator.vibrate([60, 40, 80]);
+      else if (type === "splash") navigator.vibrate([50, 40, 50, 40, 100]);
     }
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+  } catch (e) {}
+
+  try {
+    if (!AUDIO_CTX) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) AUDIO_CTX = new Ctx();
+    }
+    if (!AUDIO_CTX) return;
+    if (AUDIO_CTX.state === "suspended") AUDIO_CTX.resume();
+
+    const osc = AUDIO_CTX.createOscillator();
+    const gain = AUDIO_CTX.createGain();
+    osc.type = "sine";
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(AUDIO_CTX.destination);
+
+    const now = AUDIO_CTX.currentTime;
     if (type === "tap") {
-      osc.frequency.setValueAtTime(520, ctx.currentTime);
-      gain.gain.setValueAtTime(0.05, ctx.currentTime);
-      osc.start(); osc.stop(ctx.currentTime + 0.05);
+      osc.frequency.setValueAtTime(600, now);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
     } else if (type === "success") {
-      osc.frequency.setValueAtTime(580, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.07, ctx.currentTime);
-      osc.start(); osc.stop(ctx.currentTime + 0.15);
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.22);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.start(now);
+      osc.stop(now + 0.24);
     } else if (type === "splash") {
-      osc.frequency.setValueAtTime(320, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + 0.35);
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      osc.start(); osc.stop(ctx.currentTime + 0.36);
+      osc.frequency.setValueAtTime(350, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.45);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.start(now);
+      osc.stop(now + 0.48);
     }
   } catch (e) {}
 }
 
-// دمج بغداد مع بقية الأزرار (3×6) بنفس واجهتك الأصلية
 const GOV_BUTTONS_LIST = [
   "مثنى", "نجف", "نينوى",
   "ميسان", "اربيل", "دهوك",
@@ -370,7 +397,6 @@ function playSplash(mode, callback) {
   }, 3000);
 }
 
-// زر الخروج الأحمر: يفلش الشعار 3 ثوانٍ ويغلق التطبيق دون مسح التفعيل أبداً
 function exitWithSplash() {
   playSplash("disassemble", function() {
     if (window.AndroidBridge && typeof window.AndroidBridge.exitApp === "function") {
@@ -484,7 +510,6 @@ async function activateApp() {
     return;
   }
 
-  // حفظ التفعيل لمرة واحدة مدى الحياة لهذا الجهاز
   localStorage.setItem("voter_is_activated", "YES");
   localStorage.setItem("voter_saved_code", matched.code);
 
@@ -549,19 +574,36 @@ function resetAllFields() {
   selectGov("", "بحث عام في كافة المحافظات", null, null);
 }
 
-// مقترح (6): محرك توحيد الحروف العراقية (أ/إ/آ/ا ، ة/هـ ، ى/ي ، عبد الله/عبدالله)
-function normalizeArabicSmart(str) {
-  return (str || "")
-    .replace(/[\u0622\u0623\u0625]/g, "ا")
-    .replace(/ة/g, "ه")
-    .replace(/ى/g, "ي")
-    .replace(/^عبد\s+/g, "عبد")
-    .replace(/\s+عبد\s+/g, " عبد")
-    .replace(/\s+/g, " ")
-    .trim();
+// توليد احتمالات الكلمة العربية (أ/إ/آ/ا ، ة/هـ ، ى/ي) دون أي دوال SQL معقدة
+function buildArabicVariants(word) {
+  const base = (word || "").trim();
+  if (!base) return [];
+  const norm = base.replace(/[\u0622\u0623\u0625]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+  const variants = new Set([base, norm]);
+  if (norm.startsWith("ا")) {
+    variants.add("أ" + norm.slice(1));
+    variants.add("إ" + norm.slice(1));
+    variants.add("آ" + norm.slice(1));
+  }
+  if (norm.endsWith("ه")) variants.add(norm.slice(0, -1) + "ة");
+  if (norm.endsWith("ة")) variants.add(norm.slice(0, -1) + "ه");
+  if (norm.endsWith("ي")) variants.add(norm.slice(0, -1) + "ى");
+  if (norm.endsWith("ى")) variants.add(norm.slice(0, -1) + "ي");
+  return Array.from(variants);
 }
 
-// مقترح (3): تلوين الكلمات المطابقة باللون الذهبي
+function addSmartColumnCondition(colName, word, whereArr, paramsArr) {
+  const vars = buildArabicVariants(word);
+  if (vars.length === 1) {
+    whereArr.push(colName + " LIKE ?");
+    paramsArr.push(vars[0] + "%");
+  } else {
+    const orParts = vars.map(() => colName + " LIKE ?").join(" OR ");
+    whereArr.push("(" + orParts + ")");
+    vars.forEach(v => paramsArr.push(v + "%"));
+  }
+}
+
 function highlightMatch(fullText, queryWords) {
   if (!queryWords || queryWords.length === 0) return fullText;
   let result = fullText;
@@ -603,46 +645,39 @@ async function searchNow() {
   if (SELECTED_GOV) {
     const rf = SELECTED_GOV_FILTER || matchRealGov(SELECTED_GOV);
     if (rf && rf.govIds && rf.govIds.length > 0) {
-      const placeholders = rf.govIds.map(() => "?").join(",");
-      where.push("TRIM(CAST(p.GOV_MOT_ID AS TEXT)) IN (" + placeholders + ")");
-      rf.govIds.forEach(id => params.push(String(id).trim()));
+      if (rf.govIds.length === 1) {
+        where.push("p.GOV_MOT_ID = ?");
+        params.push(rf.govIds[0]);
+      } else {
+        const placeholders = rf.govIds.map(() => "?").join(",");
+        where.push("p.GOV_MOT_ID IN (" + placeholders + ")");
+        rf.govIds.forEach(id => params.push(id));
+      }
     } else {
       where.push("g.GovName LIKE ?");
       params.push("%" + normGov(SELECTED_GOV) + "%");
     }
   }
 
-  if (voterTxt) { where.push("TRIM(CAST(p.PER_ID AS TEXT)) = ?"); params.push(voterTxt); }
+  if (voterTxt) { where.push("p.PER_ID = ?"); params.push(voterTxt); }
   let queryWords = [];
   if (nameTxt) {
-    const smart = normalizeArabicSmart(nameTxt);
-    queryWords = smart.split(" ").filter(Boolean);
-    const sqlNorm = (col) => "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(TRIM(" + col + "),'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي')";
-    if (queryWords[0]) { where.push(sqlNorm("p.PER_FIRST") + " LIKE ?"); params.push(queryWords[0] + "%"); }
-    if (queryWords[1]) { where.push(sqlNorm("p.PER_FATHER") + " LIKE ?"); params.push(queryWords[1] + "%"); }
-    if (queryWords[2]) { where.push(sqlNorm("p.PER_GRAND") + " LIKE ?"); params.push(queryWords[2] + "%"); }
+    const parts = nameTxt.split(/\s+/).filter(Boolean);
+    queryWords = parts;
+    if (parts[0]) addSmartColumnCondition("p.PER_FIRST", parts[0], where, params);
+    if (parts[1]) addSmartColumnCondition("p.PER_FATHER", parts[1], where, params);
+    if (parts[2]) addSmartColumnCondition("p.PER_GRAND", parts[2], where, params);
   }
-  if (famTxt) { where.push("TRIM(CAST(p.PER_FAMNO AS TEXT)) = ?"); params.push(famTxt); }
+  if (famTxt) { where.push("p.PER_FAMNO = ?"); params.push(famTxt); }
   if (vrcTxt) {
     const vrcCode = vrcTxt.split("-")[0].trim();
-    if (/^\d+$/.test(vrcCode)) { where.push("TRIM(CAST(p.VRC_ID AS TEXT)) = ?"); params.push(vrcCode); }
+    if (/^\d+$/.test(vrcCode)) { where.push("p.VRC_ID = ?"); params.push(vrcCode); }
     else { where.push("v.VRC_NAME_AR LIKE ?"); params.push("%" + vrcTxt + "%"); }
   }
 
-  const baseSelect = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID ";
+  const sql = "SELECT p.PER_ID, p.PER_FIRST, p.PER_FATHER, p.PER_GRAND, p.PER_DOB, p.PER_FAMNO, p.GOV_MOT_ID, p.VRC_ID, p.PCNO, p.PSNO, p.VoterSEQ, p.MAH, p.ZUQ, p.DAR, g.GovName, c.VRC_DISTRICT_Name, c.VRC_SUBDISTRICT_Name, v.VRC_NAME_AR, v.VRC_ADDRESS, pc.PC_NAME, pc.PC_ADDRESS, rc.Rigestered_Case, vc.VoterCard_Status FROM PersonHD p LEFT JOIN GovernorateHD g ON p.GOV_MOT_ID = g.GovNo LEFT JOIN Comp c ON p.VRC_ID = c.VRC_ID LEFT JOIN VRC_HD v ON p.VRC_ID = v.VRC_ID LEFT JOIN PC_HD pc ON p.PCNO = pc.PCNO LEFT JOIN Rigestered_CaseTB rc ON p.Rigestered_CaseID = rc.Rigestered_CaseID LEFT JOIN VoterCard_StatusTB vc ON p.VoterCard_StatusID = vc.VoterCard_StatusID WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60";
 
-  let rows = await dbQuery(baseSelect + "WHERE " + where.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60", params);
-
-  // محاولة احتياطية ذكية إذا كان الاسم الأول مركباً في حقل واحد (مثل: عبد الله)
-  if ((!rows || rows.length === 0) && queryWords.length >= 2) {
-    const fallbackWhere = where.filter(w => !w.includes("PER_FIRST") && !w.includes("PER_FATHER") && !w.includes("PER_GRAND"));
-    const fallbackParams = params.slice(0, fallbackWhere.length);
-    const fullConcat = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(p.PER_FIRST,'')||' '||COALESCE(p.PER_FATHER,'')||' '||COALESCE(p.PER_GRAND,''),'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي')";
-    fallbackWhere.push(fullConcat + " LIKE ?");
-    fallbackParams.push("%" + queryWords.join("%") + "%");
-    rows = await dbQuery(baseSelect + "WHERE " + fallbackWhere.join(" AND ") + " GROUP BY p.PER_ID LIMIT 60", fallbackParams);
-  }
-
+  const rows = await dbQuery(sql, params);
   const elapsedSec = ((performance.now() - t0) / 1000).toFixed(3);
   window.lastRows = rows || [];
   document.getElementById("resCountText").textContent = "(" + window.lastRows.length + ") نتيجة";
@@ -712,20 +747,20 @@ async function openFamilyTable(idx) {
   tbody.innerHTML = "<tr><td colspan='7' style='text-align:center'>جاري جلب أفراد العائلة...</td></tr>";
 
   let famWhere = [
-    "TRIM(CAST(p.PER_FAMNO AS TEXT)) = TRIM(CAST(? AS TEXT))",
-    "TRIM(CAST(COALESCE(p.GOV_MOT_ID, '') AS TEXT)) = TRIM(CAST(COALESCE(?, '') AS TEXT))",
-    "TRIM(CAST(COALESCE(p.VRC_ID, '') AS TEXT)) = TRIM(CAST(COALESCE(?, '') AS TEXT))"
+    "p.PER_FAMNO = ?",
+    "COALESCE(p.GOV_MOT_ID,'') = COALESCE(?,'')",
+    "COALESCE(p.VRC_ID,'') = COALESCE(?,'')"
   ];
   let famParams = [r.PER_FAMNO, r.GOV_MOT_ID || "", r.VRC_ID || ""];
 
   if (r.PCNO) {
-    famWhere.push("TRIM(CAST(COALESCE(p.PCNO, '') AS TEXT)) = TRIM(CAST(? AS TEXT))");
+    famWhere.push("COALESCE(p.PCNO,'') = COALESCE(?,'')");
     famParams.push(r.PCNO);
   }
   if (r.MAH || r.ZUQ || r.DAR) {
-    famWhere.push("TRIM(COALESCE(p.MAH, '')) = TRIM(COALESCE(?, ''))");
-    famWhere.push("TRIM(COALESCE(p.ZUQ, '')) = TRIM(COALESCE(?, ''))");
-    famWhere.push("TRIM(COALESCE(p.DAR, '')) = TRIM(COALESCE(?, ''))");
+    famWhere.push("COALESCE(p.MAH,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(p.ZUQ,'') = COALESCE(?,'')");
+    famWhere.push("COALESCE(p.DAR,'') = COALESCE(?,'')");
     famParams.push(r.MAH || "", r.ZUQ || "", r.DAR || "");
   }
 
