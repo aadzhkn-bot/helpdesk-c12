@@ -22,12 +22,53 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Node.js for Obfuscation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
-      - name: Prepare & Compress Offline Database
+
+      - name: Prepare, Obfuscate HTML & Compress Offline Database
         run: |
           mkdir -p app/src/main/assets/www
           cp index.html app/src/main/assets/www/index.html
+          npm install -g javascript-obfuscator html-minifier-terser
+          python3 - << 'OBFEOF'
+          import re, subprocess, tempfile, os
+          with open("app/src/main/assets/www/index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          def obf_script(match):
+              attrs = match.group(1) or ""
+              code = match.group(2)
+              if "src=" in attrs or not code.strip():
+                  return match.group(0)
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(code)
+                  in_path = tf.name
+              out_path = in_path + ".obf.js"
+              try:
+                  subprocess.run([
+                      "javascript-obfuscator", in_path, "--output", out_path,
+                      "--compact", "true", "--control-flow-flattening", "true",
+                      "--control-flow-flattening-threshold", "0.5", "--string-array", "true",
+                      "--string-array-encoding", "base64", "--self-defending", "false",
+                      "--disable-console-output", "true"
+                  ], check=True)
+                  with open(out_path, "r", encoding="utf-8") as of:
+                      obf_code = of.read()
+                  return "<script" + attrs + ">" + obf_code + "</script>"
+              except Exception:
+                  return match.group(0)
+              finally:
+                  if os.path.exists(in_path): os.remove(in_path)
+                  if os.path.exists(out_path): os.remove(out_path)
+          html_obf = re.sub(r"<script([^>]*)>(.*?)</script>", obf_script, html, flags=re.DOTALL | re.IGNORECASE)
+          with open("app/src/main/assets/www/index.html", "w", encoding="utf-8") as f:
+              f.write(html_obf)
+          OBFEOF
+          html-minifier-terser --collapse-whitespace --remove-comments app/src/main/assets/www/index.html -o app/src/main/assets/www/index.html || true
           gh release download v1.0 -p "ok.db.xz" -D /tmp/
           xz -d /tmp/ok.db.xz
           python3 - << 'DBOPT'
@@ -65,7 +106,8 @@ jobs:
           ls -lh app/src/main/assets/
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Write Java Bridge & Build APK
+
+      - name: Write Java Bridge & Build Signed APK
         run: |
           python3 - << 'PYEOF'
           import os, zlib, struct
@@ -95,6 +137,7 @@ jobs:
                       gx = (x - cx) // scale
                       return glyphs[ch][gy][gx] == '1'
               return False
+
           raw_rows = bytearray()
           for y in range(H):
               raw_rows.append(0)
@@ -115,6 +158,7 @@ jobs:
           png_bytes = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr) + png_chunk(b"IDAT", zlib.compress(bytes(raw_rows), 9)) + png_chunk(b"IEND", b"")
           with open("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "wb") as f:
               f.write(png_bytes)
+
           with open("gradle.properties", "w", encoding="utf-8") as f:
               f.write("org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\n")
 
@@ -124,8 +168,11 @@ jobs:
           with open("build.gradle", "w", encoding="utf-8") as f:
               f.write('buildscript {\n  repositories { google(); mavenCentral() }\n  dependencies { classpath "com.android.tools.build:gradle:8.2.2" }\n}\nallprojects { repositories { google(); mavenCentral() } }\n')
 
+          with open("app/proguard-rules.pro", "w", encoding="utf-8") as f:
+              f.write('-keepclassmembers class com.code12.helpdesk.MainActivity$Bridge { @android.webkit.JavascriptInterface <methods>; }\n-keepattributes JavascriptInterface\n')
+
           with open("app/build.gradle", "w", encoding="utf-8") as f:
-              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 23\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  sourceSets {\n    main {\n      assets.srcDirs = ["src/main/assets"]\n    }\n  }\n  androidResources {\n    noCompress += ["part0", "part1", "part2", "part3", "gz", "db"]\n  }\n}\n')
+              f.write('apply plugin: "com.android.application"\nandroid {\n  namespace "com.code12.helpdesk"\n  compileSdk 34\n  defaultConfig {\n    applicationId "com.code12.helpdesk"\n    minSdk 21\n    targetSdk 34\n    versionCode 1\n    versionName "1.0"\n  }\n  buildTypes {\n    release {\n      minifyEnabled true\n      shrinkResources false\n      debuggable false\n      proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"\n    }\n  }\n  sourceSets {\n    main {\n      assets.srcDirs = ["src/main/assets"]\n    }\n  }\n  androidResources {\n    noCompress += ["part0", "part1", "part2", "part3", "gz", "db"]\n  }\n}\n')
 
           ns = "http://schemas.android" + ".com/apk/res/android"
           manifest_lines = [
@@ -180,6 +227,7 @@ jobs:
               '  @Override',
               '  protected void onCreate(Bundle savedInstanceState) {',
               '    super.onCreate(savedInstanceState);',
+              '    WebView.setWebContentsDebuggingEnabled(false);',
               '    web = new WebView(this);',
               '    setContentView(web);',
               '    WebSettings s = web.getSettings();',
@@ -298,10 +346,16 @@ jobs:
           PYEOF
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          keytool -genkeypair -v -keystore release.keystore -alias code12key -keyalg RSA -keysize 2048 -validity 10000 -storepass code12pass -keypass code12pass -dname "CN=Code12, OU=HelpDesk, O=Code12, L=Baghdad, S=Baghdad, C=IQ"
+          $BUILD_TOOLS/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-key-alias code12key --ks-pass pass:code12pass --key-pass pass:code12pass --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out app-release-signed.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner verify --verbose app-release-signed.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: HelpDesk-Offline-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app-release-signed.apk
